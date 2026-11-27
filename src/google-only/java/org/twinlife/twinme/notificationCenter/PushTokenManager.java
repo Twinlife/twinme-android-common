@@ -26,7 +26,7 @@ public class PushTokenManager {
     private PushTokenManager() {
     }
 
-    public void createToken(@NonNull Context context, @NonNull TwinmeContext.Consumer<String> consumer) {
+    public void createToken(@NonNull Context context, @NonNull PushTokenConsumer consumer) {
         if (DEBUG) {
             Log.d(LOG_TAG, "createToken: context=" + context + " consumer=" + consumer);
         }

@@ -26,18 +26,18 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.percentlayout.widget.PercentRelativeLayout;
 
 import org.twinlife.twinme.skin.Design;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class AlertMessageView extends PercentRelativeLayout {
+public class AlertMessageView extends RelativeLayout {
     private static final String LOG_TAG = "AlertMessageView";
     private static final boolean DEBUG = false;
 
@@ -299,7 +299,7 @@ public class AlertMessageView extends PercentRelativeLayout {
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mActionView.setBackground(scrollIndicatorBackground);
 
         View rootView = ((Activity) getContext()).getWindow().getDecorView();
@@ -396,7 +396,7 @@ public class AlertMessageView extends PercentRelativeLayout {
             scrollIndicatorBackground.getPaint().setColor(Color.rgb(72,72,72));
             mTitleView.setTextColor(Color.WHITE);
         } else {
-            scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+            scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             mTitleView.setTextColor(Design.FONT_COLOR_DEFAULT);
         }
 

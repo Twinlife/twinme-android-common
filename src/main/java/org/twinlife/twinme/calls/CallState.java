@@ -717,11 +717,6 @@ public final class CallState extends DescriptorFactory {
 
     void setAudioVideoState(@NonNull CallStatus status) {
         switch (status) {
-            case OUTGOING_VIDEO_BELL:
-                mAudioSourceOn = false;
-                mVideoSourceOn = true;
-                break;
-
             case OUTGOING_CALL:
             case INCOMING_CALL:
             case ACCEPTED_INCOMING_CALL:
@@ -736,7 +731,6 @@ public final class CallState extends DescriptorFactory {
                 mVideoSourceOn = true;
                 break;
 
-            case INCOMING_VIDEO_BELL:
             default:
                 mAudioSourceOn = false;
                 mVideoSourceOn = false;

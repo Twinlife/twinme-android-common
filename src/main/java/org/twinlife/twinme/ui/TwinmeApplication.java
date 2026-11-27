@@ -39,6 +39,7 @@ import org.twinlife.twinme.utils.update.LastVersion;
 
 import java.io.File;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 @SuppressWarnings("unused")
@@ -369,6 +370,14 @@ public interface TwinmeApplication extends org.twinlife.twinme.TwinmeApplication
     }
 
     //
+    // Reaction
+    //
+
+    List<Integer> getReactionOrder();
+
+    void updateReactionOrder(int reaction);
+
+    //
     // Backup
     //
 
@@ -383,6 +392,23 @@ public interface TwinmeApplication extends org.twinlife.twinme.TwinmeApplication
     long getLastBackupDate();
 
     void setFirstInstallationBackupDate();
+
+    //
+    // Authentication Section
+    //
+
+    boolean showAuthenticationSection();
+
+    void setAuthenticationSectionVisibility(boolean value);
+
+    //
+    // Wallet
+    //
+
+    default boolean showWallet(){
+        //Skred-specific
+        return false;
+    }
 
     //
     // Coach Mark

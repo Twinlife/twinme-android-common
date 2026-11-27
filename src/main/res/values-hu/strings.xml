@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Vissza</string>
-    <string name="application_confirm">Megerősítés</string>
-    <string name="application_later">Később</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Mégse</string>
+    <string name="application_confirm">Megerősítés</string>
+    <string name="application_connected">Biztonságos kapcsolat engedélyezve.</string>
+    <string name="application_connection_status_no_network">Nincs internetkapcsolat.</string>
+    <string name="application_connection_status_no_network_message">Ellenőrizd a hálózati kapcsolatot.</string>
+    <string name="application_connection_status_no_services">Nincs hozzáférés a szolgáltatáshoz.</string>
+    <string name="application_connection_status_no_services_message">Próbálj meg VPN-t használni.</string>
+    <string name="application_info">Információ</string>
+    <string name="application_later">Később</string>
+    <string name="application_network_status_airplane_message">A repülőgép üzemmód be van kapcsolva.</string>
+    <string name="application_network_status_airplane_resolution">Kérjük, kapcsold ki a repülőgép üzemmódot, és csatlakozz Wi-Fi vagy mobilhálózatra.</string>
+    <string name="application_network_status_connected_resolution">Próbálj meg egy másik hálózatra csatlakozni.</string>
+    <string name="application_network_status_connection_timeout">Nem sikerült internetkapcsolatot létrehozni.</string>
+    <string name="application_network_status_no_internet">Nincs internetkapcsolat.</string>
+    <string name="application_network_status_wifi_disabled">A Wi-Fi ki van kapcsolva.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">A Wi-Fi ki van kapcsolva, és nincs mobilinternet-kapcsolat.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Kérjük, kapcsold be a Wi-Fi-t.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Kérjük, kapcsold be a Wi-Fi-t vagy a mobilinternetet.</string>
+    <string name="application_not_connected">Biztonságos kapcsolat létrehozása folyamatban…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Művelet sikertelen</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Függőben</string>
+    <string name="show_contact_view_revoked">Törölve</string>
+
     <string name="deleted_account_view_warning">Figyelmeztetés‼️</string>
-    <string name="streaming_audio_view_error_message">Hiba történt. Kérjük, próbálja újra.</string>
     <string name="edit_contact_view_message">Ez a kapcsolat többé nem fog tudni elérni téged.</string>
+    <string name="streaming_audio_view_error_message">Hiba történt. Kérjük, próbálja újra.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Ez a kérés lejárt. Kérjük, térj vissza az oldalra, és kezdd újra.</string>
+    <string name="authenticator_view_authentication">Hitelesítés</string>
+    <string name="authenticator_view_authentication_application">Hitelesítés az alkalmazáson keresztül</string>
+    <string name="authenticator_view_enter_code_message">A kérelem elfogadásához adja meg a megadott kódot.</string>
+    <string name="authenticator_view_mini_code_message">Adja meg ezt a Mini-Code az oldalon, hogy kapcsolatot hozzon létre az eszközzel (párosítás); ezt a rendszer a jövőbeli bejelentkezések hitelesítésére fogja használni.</string>
+    <string name="authenticator_view_pairing_request">Párosítási kérés</string>
+    <string name="authenticator_view_paired_sites">Párosított oldalak</string>
+    <string name="authenticator_view_pairing_request_message">%1$s szeretne párosítani az eszközöddel, hogy a jövőbeni kapcsolatok során hitelesíthesd magad.</string>
+    <string name="authenticator_view_authenticate_message">%1$s hitelesítést kér. Csak akkor fogadja el a kérelmet, ha Ön kezdeményezte azt.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Előfizetés dátuma</string>
+    <string name="subscription_view_date_expiration">Lejárat dátuma</string>
+    <string name="subscription_view_renewal">Automatikus megújítás</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Külső</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Forrás</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Előfizetése automatikusan megújulna, ám egy olyan alkalmazásáruházon keresztül, amely eltér a jelenlegi eszközéhez tartozótól.</string>
+    <string name="subscription_view_origin_warning_part_2">Nyomatékosan javasoljuk, hogy a lejárati dátum előtt mondja le a megújulást az eredeti alkalmazásáruházban, majd fizessen elő újra az új alkalmazásáruházon keresztül.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Megújítás: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Előfizetésem kezelése</string>
+    <string name="in_app_subscription_view_subscription_title">Előfizetés</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Jelenlegi előfizetés</string>
+    <string name="contacts_view_title">Kapcsolatok</string>
 </resources>

@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Πίσω</string>
-    <string name="application_confirm">Επιβεβαίωση</string>
-    <string name="application_later">Αργότερα</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Ακύρωση</string>
+    <string name="application_confirm">Επιβεβαίωση</string>
+    <string name="application_connected">Η ασφαλής σύνδεση ενεργοποιήθηκε.</string>
+    <string name="application_connection_status_no_network">Χωρίς πρόσβαση στο Internet.</string>
+    <string name="application_connection_status_no_network_message">Ελέγξτε τη σύνδεσή σας.</string>
+    <string name="application_connection_status_no_services">Χωρίς πρόσβαση στην υπηρεσία.</string>
+    <string name="application_connection_status_no_services_message">Δοκιμάστε να χρησιμοποιήσετε VPN.</string>
+    <string name="application_info">Πληροφορίες</string>
+    <string name="application_later">Αργότερα</string>
+    <string name="application_network_status_airplane_message">Η λειτουργία πτήσης είναι ενεργοποιημένη.</string>
+    <string name="application_network_status_airplane_resolution">Παρακαλώ απενεργοποιήστε τη λειτουργία πτήσης και συνδεθείτε σε δίκτυο Wi‑Fi ή κινητής τηλεφωνίας.</string>
+    <string name="application_network_status_connected_resolution">Δοκιμάστε να συνδεθείτε σε άλλο δίκτυο.</string>
+    <string name="application_network_status_connection_timeout">Δεν είναι δυνατή η εγκαθίδρυση σύνδεσης στο Internet.</string>
+    <string name="application_network_status_no_internet">Δεν υπάρχει σύνδεση στο Internet.</string>
+    <string name="application_network_status_wifi_disabled">Το Wi‑Fi είναι απενεργοποιημένο.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Το Wi‑Fi είναι απενεργοποιημένο και δεν υπάρχει σύνδεση κινητής τηλεφωνίας.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Παρακαλώ ενεργοποιήστε το Wi‑Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Παρακαλώ ενεργοποιήστε το Wi‑Fi ή τη σύνδεση κινητής τηλεφωνίας.</string>
+    <string name="application_not_connected">Ασφαλής σύνδεση σε εξέλιξη…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Αποτυχία ενέργειας</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Εκκρεμεί</string>
+    <string name="show_contact_view_revoked">Διαγράφηκε</string>
+
     <string name="deleted_account_view_warning">Προειδοποίηση‼️</string>
-    <string name="streaming_audio_view_error_message">Παρουσιάστηκε σφάλμα. Παρακαλώ δοκιμάστε ξανά.</string>
     <string name="edit_contact_view_message">Αυτή η επαφή δεν θα μπορεί πλέον να σας προσεγγίσει.</string>
+    <string name="streaming_audio_view_error_message">Παρουσιάστηκε σφάλμα. Παρακαλώ δοκιμάστε ξανά.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Αυτό το αίτημα έχει λήξει. Παρακαλούμε επιστρέψτε στον ιστότοπο και ξεκινήστε από την αρχή.</string>
+    <string name="authenticator_view_authentication">Ταυτοποίηση</string>
+    <string name="authenticator_view_authentication_application">Ταυτοποίηση μέσω της εφαρμογής</string>
+    <string name="authenticator_view_enter_code_message">Εισαγάγετε τον παρεχόμενο κωδικό για να αποδεχτείτε το αίτημα.</string>
+    <string name="authenticator_view_mini_code_message">Εισαγάγετε αυτόν τον Mini-Code στον ιστότοπο για να δημιουργήσετε μια σύνδεση με τη συσκευή σας (σύζευξη), η οποία θα χρησιμοποιείται για την ταυτοποίηση των μελλοντικών σας συνδέσεων στον ιστότοπο.</string>
+    <string name="authenticator_view_pairing_request">Αίτημα σύζευξης</string>
+    <string name="authenticator_view_paired_sites">Συνδεδεμένοι ιστότοποι</string>
+    <string name="authenticator_view_pairing_request_message">Το %1$s επιθυμεί να πραγματοποιήσει σύζευξη με τη συσκευή σας, ώστε να σας ταυτοποιεί κατά τις μελλοντικές συνδέσεις.</string>
+    <string name="authenticator_view_authenticate_message">Το %1$s ζητά την ταυτοποίησή σας. Αποδεχτείτε αυτό το αίτημα μόνο εάν το έχετε ξεκινήσει εσείς.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Ημερομηνία συνδρομής</string>
+    <string name="subscription_view_date_expiration">Ημερομηνία λήξης</string>
+    <string name="subscription_view_renewal">Αυτόματη ανανέωση</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Εξωτερική</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Πηγή</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Η συνδρομή σας έχει ρυθμιστεί ώστε να ανανεώνεται αυτόματα μέσω ενός καταστήματος εφαρμογών διαφορετικού από αυτό που συνδέεται με την τρέχουσα συσκευή σας.</string>
+    <string name="subscription_view_origin_warning_part_2">Συνιστάται έντονα να ακυρώσετε την ανανέωση μέσω του αρχικού καταστήματος εφαρμογών πριν από την ημερομηνία λήξης και να εγγραφείτε εκ νέου μέσω του νέου καταστήματος εφαρμογών.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Ανανέωση: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Διαχείριση της συνδρομής μου</string>
+    <string name="in_app_subscription_view_subscription_title">Συνδρομή</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Τρέχουσα συνδρομή</string>
+    <string name="contacts_view_title">Επαφές</string>
 </resources>

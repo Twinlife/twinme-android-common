@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Nazad</string>
-    <string name="application_confirm">Potvrdi</string>
-    <string name="application_later">Kasnije</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Otkaži</string>
+    <string name="application_confirm">Potvrdi</string>
+    <string name="application_connected">Bezbedna veza je omogućena.</string>
+    <string name="application_connection_status_no_network">Nema pristupa internetu.</string>
+    <string name="application_connection_status_no_network_message">Proverite mrežnu vezu.</string>
+    <string name="application_connection_status_no_services">Nema pristupa usluzi.</string>
+    <string name="application_connection_status_no_services_message">Pokušajte da koristite VPN.</string>
+    <string name="application_info">Info</string>
+    <string name="application_later">Kasnije</string>
+    <string name="application_network_status_airplane_message">Režim rada u avionu je aktiviran.</string>
+    <string name="application_network_status_airplane_resolution">Molimo, isključite režim rada u avionu i povežite se na Wi-Fi ili mobilnu mrežu.</string>
+    <string name="application_network_status_connected_resolution">Pokušajte da se povežete na drugu mrežu.</string>
+    <string name="application_network_status_connection_timeout">Nije moguće uspostaviti internet vezu.</string>
+    <string name="application_network_status_no_internet">Nema internet veze.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi je isključen.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi je isključen i nema mobilne internet veze.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Molimo, uključite Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Molimo, uključite Wi-Fi ili aktivirajte mobilnu internet vezu.</string>
+    <string name="application_not_connected">Uspostavljanje bezbedne veze…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Neuspešna radnja</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Na čekanju</string>
+    <string name="show_contact_view_revoked">Obrisano</string>
+
     <string name="deleted_account_view_warning">Upozorenje‼️</string>
-    <string name="streaming_audio_view_error_message">Došlo je do greške. Pokušajte ponovo.</string>
     <string name="edit_contact_view_message">Ovaj kontakt više neće moći da vas kontaktira.</string>
+    <string name="streaming_audio_view_error_message">Došlo je do greške. Pokušajte ponovo.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Ovaj zahtev je istekao. Molimo vas, vratite se na sajt i počnite ispočetka.</string>
+    <string name="authenticator_view_authentication">Autentifikacija</string>
+    <string name="authenticator_view_authentication_application">Autentifikacija putem aplikacije</string>
+    <string name="authenticator_view_enter_code_message">Unesite navedeni kod da biste prihvatili zahtev.</string>
+    <string name="authenticator_view_mini_code_message">Unesite ovaj Mini-Code na sajtu kako biste uspostavili vezu sa svojim uređajem (uparivanje), koja će se koristiti za autentifikaciju vaših budućih pristupa tom sajtu.</string>
+    <string name="authenticator_view_pairing_request">Zahtev za uparivanje</string>
+    <string name="authenticator_view_paired_sites">Upareni sajtovi</string>
+    <string name="authenticator_view_pairing_request_message">%1$s želi da se upari sa vašim uređajem radi vaše autentifikacije prilikom budućih pristupa.</string>
+    <string name="authenticator_view_authenticate_message">%1$s traži od vas autentifikaciju. Prihvatite ovaj zahtev samo ako ste ga vi pokrenuli.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Datum pretplate</string>
+    <string name="subscription_view_date_expiration">Datum isteka</string>
+    <string name="subscription_view_renewal">Automatsko obnavljanje</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Spoljni</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Izvor</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Vaša pretplata je podešena za automatsko obnavljanje putem prodavnice aplikacija koja se razlikuje od one povezane sa vašim trenutnim uređajem.</string>
+    <string name="subscription_view_origin_warning_part_2">Snažno se preporučuje da otkažete obnavljanje preko prvobitne prodavnice aplikacija pre datuma isteka, a zatim se ponovo pretplatite putem nove prodavnice aplikacija.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Obnova: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Upravljaj mojom pretplatom</string>
+    <string name="in_app_subscription_view_subscription_title">Pretplata</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Trenutna pretplata</string>
+    <string name="contacts_view_title">Kontakti</string>
 </resources>

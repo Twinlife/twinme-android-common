@@ -33,6 +33,7 @@ import org.twinlife.twinlife.util.EventMonitor;
 import org.twinlife.twinlife.util.Utils;
 import org.twinlife.twinme.FeatureUtils;
 import org.twinlife.twinme.calls.telecom.TelecomUtils;
+import org.twinlife.twinme.notificationCenter.PushTokenError;
 import org.twinlife.twinme.notificationCenter.PushTokenManager;
 import org.twinlife.twinme.ui.TwinmeApplication;
 import org.twinlife.twinme.TwinmeContext;
@@ -461,9 +462,16 @@ public class AdminService {
         }
 
         PushTokenManager pushTokenManager = PushTokenManager.INSTANCE;
-        pushTokenManager.createToken((Context) mApplication, (token) -> {
-            if (token != null && !token.trim().isEmpty()) {
+
+        pushTokenManager.createToken((Context) mApplication, (error, token) -> {
+            if (error == PushTokenError.SUCCESS && token != null) {
                 mTwinmeContext.getManagementService().setPushNotificationToken(pushTokenManager.getPushProvider(), token);
+            } else if (!error.isTransient()) {
+                // Transient errors are ignored: the token registered on the server is still valid.
+                mTwinmeContext.getManagementService().handleNoPushNotificationToken(pushTokenManager.getPushProvider(),
+                        error.getCode());
+            } else if (DEBUG) {
+                Log.d(LOG_TAG, "setPushNotificationToken: transient error " + error);
             }
         });
     }

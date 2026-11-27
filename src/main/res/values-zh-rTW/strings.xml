@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">返回</string>
-    <string name="application_confirm">確認</string>
-    <string name="application_later">後來</string>
-    <string name="application_ok">確定</string>
     <string name="application_cancel">取消</string>
+    <string name="application_confirm">確認</string>
+    <string name="application_connected">安全連接已啟用。</string>
+    <string name="application_connection_status_no_network">不能存取網路。</string>
+    <string name="application_connection_status_no_network_message">檢查您的網路連線。</string>
+    <string name="application_connection_status_no_services">無法存取該服務。</string>
+    <string name="application_connection_status_no_services_message">嘗試使用 VPN。</string>
+    <string name="application_info">信息</string>
+    <string name="application_later">後來</string>
+    <string name="application_network_status_airplane_message">飛行模式被激活</string>
+    <string name="application_network_status_airplane_resolution">請禁用飛行模式并連接到Wi-Fi或手機網絡。</string>
+    <string name="application_network_status_connected_resolution">嘗試連接到另一個網絡。</string>
+    <string name="application_network_status_connection_timeout">無法建立網絡連接。</string>
+    <string name="application_network_status_no_internet">無網絡連接。</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi 已被禁用。</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi已被禁用，沒有移動互聯網連接。</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">請打開無線網路連接。</string>
+    <string name="application_network_status_wifi_disabled_resolution">請打開無線網路連接或激活移動網絡連接。</string>
+    <string name="application_not_connected">正在進行安全連接......</string>
+    <string name="application_ok">確定</string>
+    <string name="application_operation_failure">動作失敗</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">待办的</string>
+    <string name="show_contact_view_revoked">已刪除</string>
+
     <string name="deleted_account_view_warning">注意力！</string>
-    <string name="streaming_audio_view_error_message">發生了錯誤。請再試一次。</string>
     <string name="edit_contact_view_message">此聯絡人將無法再聯絡您。</string>
+    <string name="streaming_audio_view_error_message">發生了錯誤。請再試一次。</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">此請求已過期。請返回網站並重新開始。</string>
+    <string name="authenticator_view_authentication">身份驗證</string>
+    <string name="authenticator_view_authentication_application">透過應用程式進行身份驗證</string>
+    <string name="authenticator_view_enter_code_message">請輸入提供的代碼以接受此請求。</string>
+    <string name="authenticator_view_mini_code_message">在網站上輸入此「迷你代碼」（Mini-Code），以建立與您裝置的關聯（即「配對」）；此關聯將用於驗證您日後造訪該網站時的身份。</string>
+    <string name="authenticator_view_pairing_request">配對請求</string>
+    <string name="authenticator_view_paired_sites">已配對的站點</string>
+    <string name="authenticator_view_pairing_request_message">「%1$s」希望與您的裝置配對，以便在您日後造訪時驗證您的身分。</string>
+    <string name="authenticator_view_authenticate_message">“%1$s”請求進行身份驗證。請僅在您本人發起此請求的情況下才予以接受。</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">訂閱日期</string>
+    <string name="subscription_view_date_expiration">到期日期</string>
+    <string name="subscription_view_renewal">自動續訂</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">外部</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">來源</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">您的訂閱將透過與目前裝置所關聯的應用程式商店不同的另一個應用程式商店自動續訂。</string>
+    <string name="subscription_view_origin_warning_part_2">強烈建議您在訂閱到期前，透過最初訂閱時所使用的應用程式商店取消續訂，並改為由新的應用程式商店重新訂閱。</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">續訂：%1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">管理我的訂閱</string>
+    <string name="in_app_subscription_view_subscription_title">訂閱</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">當前訂閱</string>
+    <string name="contacts_view_title">聯絡人</string>
 </resources>

@@ -102,10 +102,6 @@ public class AudioTrackLoader<T> implements Loader<T> {
         }
 
         File filesDir = twinmeContext.getFilesDir();
-        if (filesDir == null) {
-
-            return null;
-        }
 
         File file = new File(filesDir, audioDescriptor.getPath());
 

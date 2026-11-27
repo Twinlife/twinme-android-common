@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2024 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -175,7 +175,14 @@ public class CallsService extends AbstractTwinmeService {
                 Log.d(LOG_TAG, "TwinmeContextObserver.onDeleteCallReceiver: requestId=" + requestId + " callReceiverId=" + callReceiverId);
             }
 
+            // Always take into account the removal of the call receiver.
             CallsService.this.onDeleteCallReceiver(callReceiverId);
+
+            // But still check if this is one of our operation.
+            Integer operation = getOperation(requestId);
+            if (operation != null) {
+                onOperation();
+            }
         }
 
         @Override
@@ -539,6 +546,13 @@ public class CallsService extends AbstractTwinmeService {
             Log.d(LOG_TAG, "onDeleteCallReceiver: callReceiverId=" + callReceiverId);
         }
 
+        if (mCallReceiver != null && callReceiverId.equals(mCallReceiver.getId())) {
+            mState |= DELETE_CALL_RECEIVER_DONE;
+            // Invalidate the work to make sure we don't execute it again!
+            mWork &= ~DELETE_CALL_RECEIVER;
+            mCallReceiver = null;
+        }
+
         Originator callReceiver = mOriginators.remove(callReceiverId);
         if (callReceiver instanceof CallReceiver) {
             mOriginatorTwincodes.remove(callReceiver.getTwincodeOutboundId());
@@ -794,12 +808,7 @@ public class CallsService extends AbstractTwinmeService {
                 Filter<RepositoryObject> filter = new Filter<RepositoryObject>(mSpace) {
                     @Override
                     public boolean accept(@NonNull RepositoryObject object) {
-                        if (!(object instanceof CallReceiver)) {
-                            return false;
-                        }
-
-                        final CallReceiver callReceiver = (CallReceiver) object;
-                        return !callReceiver.isTransfer();
+                        return object instanceof CallReceiver;
                     }
                 };
                 if (DEBUG) {
@@ -981,6 +990,12 @@ public class CallsService extends AbstractTwinmeService {
 
         // We can ignore the error if we try to delete a descriptor that does not exist.
         if (errorCode == ErrorCode.ITEM_NOT_FOUND && operationId == DELETE_DESCRIPTOR) {
+            return;
+        }
+
+        // Handle a deletion error on the call receiver
+        if (errorCode == ErrorCode.ITEM_NOT_FOUND && operationId == DELETE_CALL_RECEIVER && mCallReceiver != null) {
+            onDeleteCallReceiver(mCallReceiver.getId());
             return;
         }
 

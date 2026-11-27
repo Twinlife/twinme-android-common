@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -8,7 +8,10 @@
 
 package org.twinlife.twinme.audio;
 
+import android.app.ActivityManager;
 import android.content.Context;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 import android.media.MediaRecorder;
 import android.net.Uri;
 import android.os.Build;
@@ -16,6 +19,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import androidx.annotation.GuardedBy;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
@@ -24,6 +28,7 @@ import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.transformer.Composition;
 import androidx.media3.transformer.EditedMediaItem;
@@ -33,6 +38,7 @@ import androidx.media3.transformer.ExportResult;
 import androidx.media3.transformer.TransformationRequest;
 import androidx.media3.transformer.Transformer;
 
+import org.twinlife.twinlife.AssertPoint;
 import org.twinlife.twinlife.util.Utils;
 
 import java.io.File;
@@ -56,7 +62,14 @@ public class AudioRecorder {
         EMPTY_FILE,
         NO_STORAGE_SPACE,
         IO_ERROR,
-        MEDIA_PLAYER_ERROR;
+        MEDIA_PLAYER_ERROR,
+        // MediaRecorder.start() failed after a successful prepare(): for audio-only recording, start() creates
+        // the audio input and the encoder (no input device, encoder setup error) then starts the capture
+        // (microphone busy, phone call in progress, permission denied).
+        MEDIA_RECORDER_START_ERROR,
+        // MediaRecorder.start() refused (IllegalStateException) while a phone call or another recording
+        // holds the microphone: expected, not reported as an assertion.
+        MICROPHONE_BUSY;
 
         private static final Map<org.twinlife.twinlife.ErrorCode, ErrorCode> ERROR_CODES_MAPPING = Map.of(
                 org.twinlife.twinlife.ErrorCode.NO_STORAGE_SPACE, ErrorCode.NO_STORAGE_SPACE,
@@ -76,7 +89,11 @@ public class AudioRecorder {
 
         void onPlaybackStopped();
 
-        void onRecordingError(@NonNull ErrorCode errorCode, @Nullable String message, @Nullable Exception exception);
+        /**
+         * @param values the assertion values (error code, exception class, segment count and length,
+         *               MediaRecorder what/extra codes) to report with the exception.
+         */
+        void onRecordingError(@NonNull ErrorCode errorCode, @NonNull AssertPoint.Values values, @Nullable Exception exception);
 
         void onTimerUpdated(long duration, int amplitude);
 
@@ -124,7 +141,7 @@ public class AudioRecorder {
 
     private class Player {
         @NonNull
-        private final ExoPlayer exoPlayer = new ExoPlayer.Builder(mContext).build();
+        private final ExoPlayer exoPlayer = createExoPlayer(mContext);
         private long playPosition = 0;
 
         @NonNull
@@ -148,7 +165,9 @@ public class AudioRecorder {
             @Override
             public void onPlayerError(@NonNull androidx.media3.common.PlaybackException error) {
                 Log.e(LOG_TAG, "ExoPlayer error during playback", error);
-                mExecutor.execute(() -> handleError(ErrorCode.MEDIA_PLAYER_ERROR, error));
+                if (!mExecutor.isShutdown()) {
+                    mExecutor.execute(() -> handleError(ErrorCode.MEDIA_PLAYER_ERROR, error));
+                }
                 stopPlayback();
             }
         };
@@ -269,6 +288,8 @@ public class AudioRecorder {
     private MediaRecorder mRecorder;
     private int mSegmentId = 0;
     private boolean mIsRecording = false;
+    @GuardedBy("this")
+    private boolean mReleased = false;
     private long mRecordingTotalTime = 0;
 
     @Nullable
@@ -325,9 +346,12 @@ public class AudioRecorder {
         if (DEBUG) {
             Log.d(LOG_TAG, "release");
         }
-        if (mExecutor.isShutdown()) {
-            // Release already called
-            return;
+        synchronized (this) {
+            if (mReleased) {
+                // Release already called
+                return;
+            }
+            mReleased = true;
         }
 
         mExecutor.execute(() -> {
@@ -359,111 +383,140 @@ public class AudioRecorder {
     }
 
 
-    private synchronized void internalStart() {
+    private void internalStart() {
         if (DEBUG) {
             Log.d(LOG_TAG, "internalStart");
         }
 
-        if (mIsRecording) {
-            if (DEBUG) {
-                Log.d(LOG_TAG, "already recording");
+        synchronized (this) {
+            if (mReleased || mIsRecording) {
+                if (DEBUG) {
+                    Log.d(LOG_TAG, "already recording or released");
+                }
+                return;
             }
-            return;
         }
 
-        mRecorder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ?
+        // The MediaRecorder setup is a series of binder calls to mediaserver: keep the lock released
+        // so that the main thread is never blocked on it (ANR), and publish the recorder only once started.
+        //noinspection deprecation
+        MediaRecorder recorder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ?
                 new MediaRecorder(mContext) :
                 new MediaRecorder();
 
         File audioSegment = null;
+        boolean prepared = false;
         try {
             audioSegment = File.createTempFile("segmentId" + mSegmentId, ".mp4", mContext.getCacheDir());
-            mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                mRecorder.setPrivacySensitive(true);
+                recorder.setPrivacySensitive(true);
             }
-            mRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
-            mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
-            mRecorder.setOutputFile(audioSegment.getPath());
-            mRecorder.setAudioSamplingRate(44100);
-            mRecorder.setAudioEncodingBitRate(32000);
-            mRecorder.setAudioChannels(1);
-            mRecorder.setOnErrorListener(this::onMediaRecorderError);
-            mRecorder.prepare();
-            mRecorder.start();
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            recorder.setOutputFile(audioSegment.getPath());
+            recorder.setAudioSamplingRate(44100);
+            recorder.setAudioEncodingBitRate(32000);
+            recorder.setAudioChannels(1);
+            recorder.setOnErrorListener(this::onMediaRecorderError);
+            recorder.prepare();
+            prepared = true;
+            recorder.start();
 
         } catch (Exception exception) {
 
-            if (audioSegment != null) {
-                if (!audioSegment.delete()) {
-                    if (DEBUG) {
-                        Log.d(LOG_TAG, "Failed to delete segment: " + audioSegment.getPath());
-                    }
-                }
-            }
+            releaseRecorder(recorder);
+            deleteSegment(audioSegment);
 
-            handleError(ErrorCode.MEDIA_RECORDER_ERROR, exception);
+            if (prepared) {
+                handleStartError(exception);
+            } else {
+                handleError(ErrorCode.MEDIA_RECORDER_ERROR, exception);
+            }
 
             release();
 
             return;
         }
 
+        boolean released;
+        synchronized (this) {
+            released = mReleased;
+            if (!released) {
+                mRecorder = recorder;
+                mIsRecording = true;
+            }
+        }
+
+        if (released) {
+            // release() was called while the recorder was being set up.
+            releaseRecorder(recorder);
+            deleteSegment(audioSegment);
+            return;
+        }
+
         mSegmentId++;
         addAudioSegment(audioSegment);
-        mIsRecording = true;
         mMainThreadHandler.postDelayed(this::updateTimer, TIMER_REFRESH_RATE);
 
         mMainThreadHandler.post(mListener::onRecordingStarted);
     }
 
-    private synchronized void onMediaRecorderError(MediaRecorder mr, int what, int extra) {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "onMediaRecorderError, what=" + what + " extra=" + extra);
-        }
-
-        handleError(ErrorCode.MEDIA_RECORDER_ERROR, new Exception("MediaRecorder error: " + what + ", " + extra));
-
-        release();
-    }
-
-    private synchronized boolean internalStop() {
+    private void internalStop() {
         if (DEBUG) {
             Log.d(LOG_TAG, "internalStop");
         }
 
-        if (!mIsRecording || mRecorder == null) {
-            if (DEBUG) {
-                Log.d(LOG_TAG, "not recording");
+        MediaRecorder recorder;
+        synchronized (this) {
+            if (mReleased || !mIsRecording || mRecorder == null) {
+                if (DEBUG) {
+                    Log.d(LOG_TAG, "not recording");
+                }
+                return;
             }
-            return true;
-        }
 
-        try {
-            mRecorder.stop();
-        } catch (Exception exception) {
-            handleError(ErrorCode.MEDIA_RECORDER_ERROR, exception);
-            return false;
-        } finally {
-            internalRelease();
+            // Detach the recorder under the lock, stop and release it outside: stop() and reset() are
+            // blocking binder calls and must not be made while holding the lock (main thread ANR).
+            recorder = mRecorder;
+            mRecorder = null;
             mIsRecording = false;
         }
 
+        boolean stopped;
+        try {
+            recorder.stop();
+            stopped = true;
+        } catch (RuntimeException exception) {
+            // stop() throws when no valid audio frame was encoded yet (recording shorter than a few
+            // hundred ms) or when the recorder entered the error state (reported by onMediaRecorderError).
+            // In both cases the current segment is unusable: drop it and keep the previous segments.
+            Log.e(LOG_TAG, "stop failed, dropping last segment", exception);
+            stopped = false;
+        }
+        releaseRecorder(recorder);
+        internalRelease();
+
+        if (!stopped) {
+            dropLastSegment();
+        }
+
         mMainThreadHandler.post(mListener::onRecordingStopped);
-        return true;
     }
 
-    private synchronized void internalGetRecording() {
+    private void internalGetRecording() {
         if (DEBUG) {
             Log.d(LOG_TAG, "internalGetRecording");
         }
 
-        if (mIsRecording) {
-            if (!internalStop()) {
-                mMainThreadHandler.post(() -> mListener.onRecordingReady(null));
+        synchronized (this) {
+            if (mReleased) {
+                // A recorder error was already reported to the listener.
                 return;
             }
         }
+
+        internalStop();
 
         List<File> audioSegments = getAudioSegments();
 
@@ -482,10 +535,13 @@ public class AudioRecorder {
                 return;
             }
 
+            File output;
+
             try {
-                mOutput = File.createTempFile("rec", ".mp4", mContext.getCacheDir());
-                if (!segment.renameTo(mOutput)) {
-                    org.twinlife.twinlife.ErrorCode errorCode = Utils.copyFile(segment, mOutput);
+                output = File.createTempFile("rec", ".mp4", mContext.getCacheDir());
+                mOutput = output;
+                if (!segment.renameTo(output)) {
+                    org.twinlife.twinlife.ErrorCode errorCode = Utils.copyFile(segment, output);
                     if (errorCode != org.twinlife.twinlife.ErrorCode.SUCCESS) {
                         handleError(ErrorCode.fromBaseServiceErrorCode(errorCode), new Exception("Utils.copyFile() failed"));
                         mMainThreadHandler.post(() -> mListener.onRecordingReady(null));
@@ -498,7 +554,7 @@ public class AudioRecorder {
                 mMainThreadHandler.post(() -> mListener.onRecordingReady(null));
                 return;
             }
-            mMainThreadHandler.post(() -> mListener.onRecordingReady(mOutput));
+            mMainThreadHandler.post(() -> mListener.onRecordingReady(output));
             return;
         }
 
@@ -508,7 +564,7 @@ public class AudioRecorder {
     }
 
     @OptIn(markerClass = UnstableApi.class)
-    private synchronized void concatenateSegments() {
+    private void concatenateSegments() {
         List<File> segments = getAudioSegments();
         if (DEBUG) {
             Log.d(LOG_TAG, "concatenateSegments, " + segments.size() + " segments");
@@ -529,15 +585,17 @@ public class AudioRecorder {
                 .addListener(new TransformerListener())
                 .build();
 
+        File output;
         try {
-            mOutput = File.createTempFile("rec", ".mp4", mContext.getCacheDir());
+            output = File.createTempFile("rec", ".mp4", mContext.getCacheDir());
+            mOutput = output;
         } catch (IOException exception) {
             handleError(ErrorCode.IO_ERROR, exception);
             return;
         }
 
         // Transformer MUST be called on the main thread.
-        mMainThreadHandler.post(() -> transformer.start(composition, mOutput.getPath()));
+        mMainThreadHandler.post(() -> transformer.start(composition, output.getPath()));
     }
 
     @UiThread
@@ -574,68 +632,64 @@ public class AudioRecorder {
         mMainThreadHandler.postDelayed(this::updateTimer, TIMER_REFRESH_RATE);
     }
 
-    private synchronized void internalRelease() {
+    private void internalRelease() {
         if (DEBUG) {
             Log.d(LOG_TAG, "internalRelease");
         }
 
-        if (mRecorder != null) {
-            try {
-                mRecorder.reset();
-            } catch (Exception e) {
-                // Reset can fail if the recorder is in an error state.
-                Log.e(LOG_TAG, "reset failed", e);
-            }
-            mRecorder.release();
+        MediaRecorder recorder;
+        Player player;
+        synchronized (this) {
+            recorder = mRecorder;
             mRecorder = null;
-        }
-
-        if (mPlayer != null) {
-            mPlayer.release();
+            mIsRecording = false;
+            player = mPlayer;
             mPlayer = null;
         }
-    }
 
-    private void handleError(@NonNull ErrorCode errorCode, @Nullable Exception exception) {
-        Log.e(LOG_TAG, "Recording error: " + errorCode, exception);
+        releaseRecorder(recorder);
 
-        String segmentInfo = buildSegmentInfo();
-
-        Exception wrapped = exception != null ?
-                new Exception(segmentInfo, exception) :
-                new Exception(segmentInfo);
-
-        mMainThreadHandler.post(() -> mListener.onRecordingError(errorCode, segmentInfo, wrapped));
-    }
-
-    @NonNull
-    private String buildSegmentInfo() {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "buildSegmentInfo");
+        if (player != null) {
+            player.release();
         }
+    }
 
-        List<File> segments = getAudioSegments();
-
-        if (segments.isEmpty()) {
-            return "Segment info: no segment";
+    /**
+     * Reset and release a recorder that is no longer reachable through mRecorder.
+     * Must be called without holding the lock: reset() and release() are blocking binder calls.
+     */
+    private void releaseRecorder(@Nullable MediaRecorder recorder) {
+        if (recorder == null) {
+            return;
         }
 
         try {
-            StringBuilder messageBuilder = new StringBuilder("Segments info: [");
-
-            for (int i = 0; i < segments.size(); i++) {
-                File segment = segments.get(i);
-                messageBuilder.append(i).append(": exists=").append(segment.exists())
-                        .append(" length=").append(segment.length())
-                        .append(", ");
-            }
-            messageBuilder.delete(messageBuilder.length() - 2, messageBuilder.length());
-            messageBuilder.append("]");
-            return messageBuilder.toString();
+            recorder.reset();
         } catch (Exception e) {
-            return "Could not get segments info: " + e.getMessage();
+            // Reset can fail if the recorder is in an error state.
+            Log.e(LOG_TAG, "reset failed", e);
         }
+        recorder.release();
+    }
 
+    private void deleteSegment(@Nullable File audioSegment) {
+        if (audioSegment != null && !audioSegment.delete()) {
+            if (DEBUG) {
+                Log.d(LOG_TAG, "Failed to delete segment: " + audioSegment.getPath());
+            }
+        }
+    }
+
+    /**
+     * Operate the audio decoder in synchronous mode: in asynchronous mode media3 quits the codec
+     * callback thread before releasing the codec, and pending codec events are then posted to a
+     * dead thread (logged as IllegalStateException warnings on each release()).
+     */
+    @OptIn(markerClass = UnstableApi.class)
+    @NonNull
+    private ExoPlayer createExoPlayer(@NonNull Context context) {
+        return new ExoPlayer.Builder(context,
+                new DefaultRenderersFactory(context).forceDisableMediaCodecAsynchronousQueueing()).build();
     }
 
     private void addAudioSegment(@NonNull File audioSegment) {
@@ -645,6 +699,26 @@ public class AudioRecorder {
 
         synchronized (mAudioSegments) {
             mAudioSegments.add(audioSegment);
+        }
+    }
+
+    private void dropLastSegment() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "dropLastSegment");
+        }
+
+        File segment;
+        synchronized (mAudioSegments) {
+            if (mAudioSegments.isEmpty()) {
+                return;
+            }
+            segment = mAudioSegments.remove(mAudioSegments.size() - 1);
+        }
+
+        if (segment.exists() && !segment.delete()) {
+            if (DEBUG) {
+                Log.d(LOG_TAG, "Failed to delete segment: " + segment.getPath());
+            }
         }
     }
 
@@ -676,6 +750,175 @@ public class AudioRecorder {
                     Log.d(LOG_TAG, "Failed to delete segment: " + segment.getPath());
                 }
             }
+        }
+    }
+
+    //
+    // Error handling
+    //
+
+    private synchronized void onMediaRecorderError(MediaRecorder mr, int what, int extra) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onMediaRecorderError, what=" + what + " extra=" + extra);
+        }
+
+        if (mReleased || mr != mRecorder) {
+            // Error delivered for a recorder we already stopped or released: the failure was already handled.
+            return;
+        }
+
+        handleError(ErrorCode.MEDIA_RECORDER_ERROR, new Exception("MediaRecorder error: " + what + ", " + extra),
+                new AssertPoint.Values().putMarker(what).putMarker(extra));
+
+        release();
+    }
+
+    private void handleError(@NonNull ErrorCode errorCode, @Nullable Exception exception) {
+        handleError(errorCode, exception, new AssertPoint.Values());
+    }
+
+    /**
+     * Report the error to the listener with the original exception (its class name and stack trace are
+     * what the assertion serializer sends: a wrapper exception would hide them) and the segment state
+     * as assertion values, since strings are never sent with assertions.
+     */
+    private void handleError(@NonNull ErrorCode errorCode, @Nullable Exception exception, @NonNull AssertPoint.Values values) {
+        Log.e(LOG_TAG, "Recording error: " + errorCode + " " + buildSegmentInfo(), exception);
+
+        values.put(errorCode);
+        if (exception != null) {
+            values.put(exception.getClass());
+        }
+
+        List<File> segments = getAudioSegments();
+        values.putLength(segments.size());
+        if (!segments.isEmpty()) {
+            File lastSegment = segments.get(segments.size() - 1);
+            values.putLength(lastSegment.exists() ? lastSegment.length() : -1);
+        }
+
+        mMainThreadHandler.post(() -> mListener.onRecordingError(errorCode, values, exception));
+    }
+
+    /**
+     * Report a MediaRecorder.start() failure after a successful prepare().
+     * <p>
+     * The native status is lost: IllegalStateException means INVALID_OPERATION, which the audio policy returns
+     * when another capture holds the microphone or a phone call is in progress (Android 9 and lower, input
+     * profile limit on Android 10+); a plain RuntimeException is any other error (no input device, encoder
+     * setup, PERMISSION_DENIED...).  The refusal is reported as MICROPHONE_BUSY when the audio state explains
+     * it: a phone call (the modem capture is not listed in the active recordings) or an active recording
+     * (another app or our own call).  A VoIP mode without active recording does not explain it.
+     * <p>
+     * The values contain the audio state, in this order:
+     * - marker: the AudioManager mode (2 = IN_CALL, 3 = IN_COMMUNICATION for a VoIP call, including ours),
+     *   -1 if unknown,
+     * - marker: the process importance (100 = FOREGROUND, 200 = VISIBLE, higher = background),
+     * - length: the number of active recordings (API 24+, -1 if unknown),
+     * - marker: the input devices (see getInputDevicesMask()), -1 if unknown.
+     */
+    private void handleStartError(@NonNull Exception exception) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "handleStartError: exception=" + exception);
+        }
+
+        AssertPoint.Values values = new AssertPoint.Values();
+        AudioManager audioManager = (AudioManager) mContext.getSystemService(Context.AUDIO_SERVICE);
+
+        int mode = -1;
+        int activeRecordings = -1;
+        int inputDevices = -1;
+        try {
+            if (audioManager != null) {
+                mode = audioManager.getMode();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    activeRecordings = audioManager.getActiveRecordingConfigurations().size();
+                }
+                inputDevices = getInputDevicesMask(audioManager);
+            }
+        } catch (Exception audioStateException) {
+            Log.e(LOG_TAG, "cannot get audio state", audioStateException);
+        }
+
+        ActivityManager.RunningAppProcessInfo processInfo = new ActivityManager.RunningAppProcessInfo();
+        ActivityManager.getMyMemoryState(processInfo);
+
+        values.putMarker(mode)
+                .putMarker(processInfo.importance)
+                .putLength(activeRecordings)
+                .putMarker(inputDevices);
+
+        boolean microphoneBusy = exception instanceof IllegalStateException
+                && (mode == AudioManager.MODE_IN_CALL || activeRecordings > 0);
+
+        handleError(microphoneBusy ? ErrorCode.MICROPHONE_BUSY : ErrorCode.MEDIA_RECORDER_START_ERROR,
+                exception, values);
+    }
+
+    /**
+     * Bitmask of the connected input devices: 1 = built-in mic, 2 = wired headset, 4 = Bluetooth SCO,
+     * 8 = USB, 16 = other.  0 means no input device at all.
+     */
+    private int getInputDevicesMask(@NonNull AudioManager audioManager) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getInputDevicesMask");
+        }
+
+        int mask = 0;
+        for (AudioDeviceInfo device : audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS)) {
+            switch (device.getType()) {
+                case AudioDeviceInfo.TYPE_BUILTIN_MIC:
+                    mask |= 1;
+                    break;
+
+                case AudioDeviceInfo.TYPE_WIRED_HEADSET:
+                    mask |= 2;
+                    break;
+
+                case AudioDeviceInfo.TYPE_BLUETOOTH_SCO:
+                    mask |= 4;
+                    break;
+
+                case AudioDeviceInfo.TYPE_USB_DEVICE:
+                case AudioDeviceInfo.TYPE_USB_ACCESSORY:
+                case 22: // AudioDeviceInfo.TYPE_USB_HEADSET (API 26)
+                    mask |= 8;
+                    break;
+
+                default:
+                    mask |= 16;
+                    break;
+            }
+        }
+        return mask;
+    }
+
+    @NonNull
+    private String buildSegmentInfo() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "buildSegmentInfo");
+        }
+
+        List<File> segments = getAudioSegments();
+
+        if (segments.isEmpty()) {
+            return "Segment info: no segment";
+        }
+
+        try {
+            StringBuilder messageBuilder = new StringBuilder("Segments info: [");
+
+            for (int i = 0; i < segments.size(); i++) {
+                File segment = segments.get(i);
+                messageBuilder.append(i).append(": exists=").append(segment.exists())
+                        .append(" length=").append(segment.length())
+                        .append(", ");
+            }
+            messageBuilder.delete(messageBuilder.length() - 2, messageBuilder.length());
+            messageBuilder.append("]");
+            return messageBuilder.toString();
+        } catch (Exception e) {
+            return "Could not get segments info: " + e.getMessage();
         }
     }
 }

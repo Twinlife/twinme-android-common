@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Zurück</string>
-    <string name="application_confirm">Bestätigen</string>
-    <string name="application_later">Später</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Abbrechen</string>
+    <string name="application_confirm">Bestätigen</string>
+    <string name="application_connected">Sichere Verbindung aktiviert.</string>
+    <string name="application_connection_status_no_network">Kein Internetzugang.</string>
+    <string name="application_connection_status_no_network_message">Überprüfen Sie Ihre Netzwerkverbindung.</string>
+    <string name="application_connection_status_no_services">Kein Zugriff auf den Dienst.</string>
+    <string name="application_connection_status_no_services_message">Versuchen Sie es mit einem VPN.</string>
+    <string name="application_info">Info</string>
+    <string name="application_later">Später</string>
+    <string name="application_network_status_airplane_message">Flugzeugmodus ist aktiviert.</string>
+    <string name="application_network_status_airplane_resolution">Bitte deaktivieren Sie den Flugzeugmodus und verbinden Sie sich mit einem WLAN oder Mobilfunknetz.</string>
+    <string name="application_network_status_connected_resolution">Versuchen Sie, sich mit einem anderen Netzwerk zu verbinden.</string>
+    <string name="application_network_status_connection_timeout">Internetverbindung kann nicht hergestellt werden.</string>
+    <string name="application_network_status_no_internet">Keine Internetverbindung.</string>
+    <string name="application_network_status_wifi_disabled">WLAN ist deaktiviert.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">WLAN ist deaktiviert und es besteht keine mobile Internetverbindung.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Bitte schalten Sie das WLAN ein.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Bitte schalten Sie WLAN ein oder aktivieren Sie eine mobile Internetverbindung.</string>
+    <string name="application_not_connected">Sichere Verbindung wird hergestellt…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Vorgang fehlgeschlagen</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Ausstehend</string>
+    <string name="show_contact_view_revoked">Gelöscht</string>
+
     <string name="deleted_account_view_warning">Warnung‼️</string>
-    <string name="streaming_audio_view_error_message">Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.</string>
     <string name="edit_contact_view_message">Diese Kontaktperson wird Sie nicht mehr erreichen können.</string>
+    <string name="streaming_audio_view_error_message">Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Diese Anfrage ist abgelaufen. Bitte kehre zur Website zurück und beginne von vorn.</string>
+    <string name="authenticator_view_authentication">Authentifizierung</string>
+    <string name="authenticator_view_authentication_application">Authentifizierung über die Anwendung</string>
+    <string name="authenticator_view_enter_code_message">Geben Sie den bereitgestellten Code ein, um die Anfrage zu akzeptieren.</string>
+    <string name="authenticator_view_mini_code_message">Geben Sie diesen Mini-Code auf der Website ein, um eine Verbindung zu Ihrem Gerät herzustellen (Kopplung). Diese wird verwendet, um Ihre zukünftigen Zugriffe auf die Website zu authentifizieren.</string>
+    <string name="authenticator_view_pairing_request">Anfrage zur Kopplung</string>
+    <string name="authenticator_view_paired_sites">Verknüpfte Websites</string>
+    <string name="authenticator_view_pairing_request_message">%1$s möchte eine Kopplung mit Ihrem Gerät herstellen, um Sie bei zukünftigen Zugriffen zu authentifizieren.</string>
+    <string name="authenticator_view_authenticate_message">%1$s bittet Sie um eine Authentifizierung. Akzeptieren Sie diese Anfrage nur, wenn Sie sie selbst initiiert haben.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Abonnementdatum</string>
+    <string name="subscription_view_date_expiration">Ablaufdatum</string>
+    <string name="subscription_view_renewal">Automatische Verlängerung</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Extern</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Quelle</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Ihr Abonnement ist so eingerichtet, dass es automatisch über einen App-Store verlängert wird, der sich von dem unterscheidet, der mit Ihrem aktuellen Gerät verknüpft ist.</string>
+    <string name="subscription_view_origin_warning_part_2">Es wird dringend empfohlen, die Verlängerung vor dem Ablaufdatum über den ursprünglichen App-Store zu kündigen und das Abonnement anschließend über den neuen App-Store erneut abzuschließen.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Erneuerung : %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Mein Abonnement verwalten</string>
+    <string name="in_app_subscription_view_subscription_title">Abonnement</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Aktuelles Abonnement</string>
+    <string name="contacts_view_title">Kontakte</string>
 </resources>

@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">वापस जाएँ</string>
-    <string name="application_confirm">पुष्टि करें</string>
-    <string name="application_later">बाद में</string>
-    <string name="application_ok">ठीक है</string>
     <string name="application_cancel">रद्द करें</string>
+    <string name="application_confirm">पुष्टि करें</string>
+    <string name="application_connected">सुरक्षित कनेक्शन सक्षम है।</string>
+    <string name="application_connection_status_no_network">इंटरनेट एक्सेस नहीं है।</string>
+    <string name="application_connection_status_no_network_message">अपना नेटवर्क कनेक्शन जांचें।</string>
+    <string name="application_connection_status_no_services">सेवा तक पहुंच नहीं है।</string>
+    <string name="application_connection_status_no_services_message">VPN का उपयोग करके देखें।</string>
+    <string name="application_info">जानकारी</string>
+    <string name="application_later">बाद में</string>
+    <string name="application_network_status_airplane_message">हवाई जहाज मोड सक्रिय है।</string>
+    <string name="application_network_status_airplane_resolution">हवाई जहाज़ मोड को अक्षम और Wi-Fi या मोबाइल नेटवर्क से कनेक्ट करें।</string>
+    <string name="application_network_status_connected_resolution">किसी अन्य नेटवर्क से कनेक्ट करने के लिए प्रयास करें।</string>
+    <string name="application_network_status_connection_timeout">इंटरनेट कनेक्शन स्थापित नहीं कर सकता।</string>
+    <string name="application_network_status_no_internet">कोई इंटरनेट कनेक्शन नहीं।</string>
+    <string name="application_network_status_wifi_disabled">वाई-फाई से अक्षम है।</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">वाई-फाई अक्षम है और कोई मोबाइल इंटरनेट कनेक्शन नहीं है।</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">कृपया, वाई-फाई चालू करें।</string>
+    <string name="application_network_status_wifi_disabled_resolution">कृपया, वाई-फ़ाई चालू करें या एक मोबाइल इंटरनेट कनेक्शन को सक्रिय करें।</string>
+    <string name="application_not_connected">सुरक्षित कनेक्शन प्रगति पर है…</string>
+    <string name="application_ok">ठीक है</string>
+    <string name="application_operation_failure">कार्रवाई विफल रही</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">लंबित</string>
+    <string name="show_contact_view_revoked">हटाया गया</string>
+
     <string name="deleted_account_view_warning">ध्यान‼️</string>
-    <string name="streaming_audio_view_error_message">एक गलती हुई है। कृपया पुन: प्रयास करें।</string>
     <string name="edit_contact_view_message">यह संपर्क अब आप तक नहीं पहुँच पाएगा।</string>
+    <string name="streaming_audio_view_error_message">एक गलती हुई है। कृपया पुन: प्रयास करें।</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">यह अनुरोध एक्सपायर हो गया है। कृपया साइट पर वापस जाएँ और फिर से शुरू करें।</string>
+    <string name="authenticator_view_authentication">ऑथेंटिकेशन</string>
+    <string name="authenticator_view_authentication_application">एप्लिकेशन के ज़रिए ऑथेंटिकेशन</string>
+    <string name="authenticator_view_enter_code_message">अनुरोध स्वीकार करने के लिए दिया गया कोड दर्ज करें।</string>
+    <string name="authenticator_view_mini_code_message">अपनी डिवाइस के साथ संबंध (पेयरिंग) बनाने के लिए साइट पर यह मिनी-कोड दर्ज करें। इसका इस्तेमाल भविष्य में साइट से जुड़ने पर आपके ऑथेंटिकेशन के लिए किया जाएगा।</string>
+    <string name="authenticator_view_pairing_request">पेयरिंग का अनुरोध</string>
+    <string name="authenticator_view_paired_sites">पेयर की गई साइटें</string>
+    <string name="authenticator_view_pairing_request_message">%1$s भविष्य में जुड़ने के दौरान आपका ऑथेंटिकेशन करने के लिए आपकी डिवाइस के साथ पेयर करना चाहता है।</string>
+    <string name="authenticator_view_authenticate_message">%1$s आपसे ऑथेंटिकेशन करने के लिए कह रहा है। इस अनुरोध को केवल तभी स्वीकार करें, जब आपने खुद इसकी शुरुआत की हो।</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">सब्सक्रिप्शन की तारीख</string>
+    <string name="subscription_view_date_expiration">समाप्ति की तारीख</string>
+    <string name="subscription_view_renewal">ऑटोमैटिक रिन्यूअल</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">बाहरी</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">स्रोत</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">आपका सब्सक्रिप्शन उस ऐप स्टोर के ज़रिए अपने आप रिन्यू होने के लिए सेट है, जो आपके मौजूदा डिवाइस से जुड़े ऐप स्टोर से अलग है।</string>
+    <string name="subscription_view_origin_warning_part_2">सलाह दी जाती है कि आप एक्सपायरी डेट से पहले मूल ऐप स्टोर के ज़रिए इस रिन्यूअल को कैंसिल कर दें और नए ऐप स्टोर के ज़रिए फिर से सब्सक्राइब करें।</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">नवीनीकरण : %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">मेरी सदस्यता प्रबंधित करें</string>
+    <string name="in_app_subscription_view_subscription_title">अंशदान</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">वर्तमान सदस्यता</string>
+    <string name="contacts_view_title">संपर्क</string>
 </resources>

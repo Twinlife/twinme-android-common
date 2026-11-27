@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Zpět</string>
-    <string name="application_confirm">Potvrdit</string>
-    <string name="application_later">Později</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Zrušit</string>
+    <string name="application_confirm">Potvrdit</string>
+    <string name="application_connected">Zabezpečené připojení aktivní.</string>
+    <string name="application_connection_status_no_network">Bez přístupu k internetu.</string>
+    <string name="application_connection_status_no_network_message">Zkontrolujte připojení k síti.</string>
+    <string name="application_connection_status_no_services">Bez přístupu k službě.</string>
+    <string name="application_connection_status_no_services_message">Zkuste použít VPN.</string>
+    <string name="application_info">Info</string>
+    <string name="application_later">Později</string>
+    <string name="application_network_status_airplane_message">Režim Letadlo je aktivní.</string>
+    <string name="application_network_status_airplane_resolution">Vypněte prosím režim Letadlo a připojte se k Wi-Fi nebo mobilní síti.</string>
+    <string name="application_network_status_connected_resolution">Zkuste se připojit k jiné síti.</string>
+    <string name="application_network_status_connection_timeout">Nelze navázat připojení k internetu.</string>
+    <string name="application_network_status_no_internet">Žádné internetové připojení.</string>
+    <string name="application_network_status_wifi_disabled">Wi‑Fi je vypnutá.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi‑Fi je vypnutá a není k dispozici mobilní internet.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Zapněte prosím Wi‑Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Zapněte prosím Wi‑Fi nebo aktivujte mobilní data.</string>
+    <string name="application_not_connected">Probíhá zabezpečené připojení…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Operace selhala</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Čeká se</string>
+    <string name="show_contact_view_revoked">Odstraněn</string>
+
     <string name="deleted_account_view_warning">Pozor‼️</string>
-    <string name="streaming_audio_view_error_message">Došlo k chybě. Zkuste to prosím znovu.</string>
     <string name="edit_contact_view_message">Tento kontakt vás již nebude moci kontaktovat.</string>
+    <string name="streaming_audio_view_error_message">Došlo k chybě. Zkuste to prosím znovu.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Platnost tohoto požadavku vypršela. Vraťte se prosím na stránku a začněte znovu.</string>
+    <string name="authenticator_view_authentication">Ověřování</string>
+    <string name="authenticator_view_authentication_application">Ověřování prostřednictvím aplikace</string>
+    <string name="authenticator_view_enter_code_message">Pro přijetí žádosti zadejte uvedený kód.</string>
+    <string name="authenticator_view_mini_code_message">Zadejte tento Mini-Code na dané stránce, čímž vytvoříte vazbu se svým zařízením (párování). Tato vazba bude následně sloužit k ověřování vašich budoucích přístupů na danou stránku.</string>
+    <string name="authenticator_view_pairing_request">Žádost o spárování</string>
+    <string name="authenticator_view_paired_sites">Spárované stránky</string>
+    <string name="authenticator_view_pairing_request_message">Služba %1$s se chce spárovat s vaším zařízením, aby vás mohla ověřovat při budoucích přístupech.</string>
+    <string name="authenticator_view_authenticate_message">Služba %1$s vyžaduje ověření. Tuto žádost přijměte pouze v případě, že jste ji sami iniciovali.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Datum předplatného</string>
+    <string name="subscription_view_date_expiration">Datum vypršení platnosti</string>
+    <string name="subscription_view_renewal">Automatické obnovení</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Externí</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Zdroj</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Vaše předplatné je nastaveno na automatické obnovení prostřednictvím jiného obchodu s aplikacemi, než je ten, který je spojen s vaším současným zařízením.</string>
+    <string name="subscription_view_origin_warning_part_2">Důrazně doporučujeme zrušit obnovení v původním obchodě s aplikacemi ještě před datem vypršení platnosti a následně si předplatné znovu sjednat prostřednictvím nového obchodu s aplikacemi.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Obnovení: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Spravovat mé předplatné</string>
+    <string name="in_app_subscription_view_subscription_title">Předplatné</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Aktuální předplatné</string>
+    <string name="contacts_view_title">Kontakty</string>
 </resources>

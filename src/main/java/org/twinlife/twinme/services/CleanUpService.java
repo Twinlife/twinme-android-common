@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2025 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -181,17 +181,18 @@ public class CleanUpService extends AbstractTwinmeService implements ExportObser
     /**
      * Report an error raised while exporting medias.
      *
+     * @param errorCode the error code to report.
      * @param message the error message.
      */
     @Override
-    public void onError(@NonNull String message) {
+    public void onError(@NonNull ErrorCode errorCode, @NonNull String message) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onError: message=" + message);
+            Log.d(LOG_TAG, "onError: errorCode=" + errorCode + " message=" + message);
         }
 
         runOnUiThread(() -> {
             if (mObserver != null) {
-                mObserver.onError(message);
+                mObserver.onError(errorCode, message);
             }
         });
     }

@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Kembali</string>
-    <string name="application_confirm">Konfirmasi</string>
-    <string name="application_later">Nanti</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Batal</string>
+    <string name="application_confirm">Konfirmasi</string>
+    <string name="application_connected">Koneksi aman diaktifkan.</string>
+    <string name="application_connection_status_no_network">Tidak ada akses internet.</string>
+    <string name="application_connection_status_no_network_message">Periksa koneksi jaringan Anda.</string>
+    <string name="application_connection_status_no_services">Tidak ada akses ke layanan.</string>
+    <string name="application_connection_status_no_services_message">Coba gunakan VPN.</string>
+    <string name="application_info">Info</string>
+    <string name="application_later">Nanti</string>
+    <string name="application_network_status_airplane_message">Mode pesawat diaktifkan.</string>
+    <string name="application_network_status_airplane_resolution">Harap nonaktifkan mode Pesawat dan sambungkan ke Wi-Fi atau jaringan seluler.</string>
+    <string name="application_network_status_connected_resolution">Coba sambungkan ke jaringan lain.</string>
+    <string name="application_network_status_connection_timeout">Tidak dapat membuat sambungan internet.</string>
+    <string name="application_network_status_no_internet">Tidak ada sambungan Internet.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi dinonaktifkan.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi dinonaktifkan dan tidak ada sambungan Internet seluler.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Harap aktifkan Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Harap aktifkan Wi-Fi atau aktifkan sambungan Internet seluler.</string>
+    <string name="application_not_connected">Sambungan aman sedang berlangsung…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Tindakan gagal</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Tertunda</string>
+    <string name="show_contact_view_revoked">Dihapus</string>
+
     <string name="deleted_account_view_warning">Perhatian‼️</string>
-    <string name="streaming_audio_view_error_message">Sebuah kesalahan telah terjadi. Silakan coba lagi.</string>
     <string name="edit_contact_view_message">Kontak ini tidak akan dapat menghubungi Anda lagi.</string>
+    <string name="streaming_audio_view_error_message">Sebuah kesalahan telah terjadi. Silakan coba lagi.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Permintaan ini telah kedaluwarsa. Silakan kembali ke situs dan mulai dari awal.</string>
+    <string name="authenticator_view_authentication">Autentikasi</string>
+    <string name="authenticator_view_authentication_application">Autentikasi melalui aplikasi</string>
+    <string name="authenticator_view_enter_code_message">Masukkan kode yang diberikan untuk menerima permintaan tersebut.</string>
+    <string name="authenticator_view_mini_code_message">Masukkan Mini-Code ini di situs tersebut untuk membuat hubungan dengan perangkat Anda (penyandingan/pairing), yang nantinya akan digunakan untuk mengautentikasi koneksi Anda ke situs tersebut di masa mendatang.</string>
+    <string name="authenticator_view_pairing_request">Permintaan penyandingan</string>
+    <string name="authenticator_view_paired_sites">Situs yang dipasangkan</string>
+    <string name="authenticator_view_pairing_request_message">%1$s ingin dipasangkan dengan perangkat Anda untuk mengautentikasi Anda saat melakukan koneksi di masa mendatang.</string>
+    <string name="authenticator_view_authenticate_message">%1$s meminta Anda untuk melakukan autentikasi. Hanya terima permintaan ini jika Anda sendiri yang memulainya.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Tanggal berlangganan</string>
+    <string name="subscription_view_date_expiration">Tanggal kedaluwarsa</string>
+    <string name="subscription_view_renewal">Perpanjangan otomatis</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Eksternal</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Sumber</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Langganan Anda diatur untuk diperbarui secara otomatis melalui toko aplikasi yang berbeda dari toko aplikasi yang terhubung dengan perangkat Anda saat ini.</string>
+    <string name="subscription_view_origin_warning_part_2">Sangat disarankan agar Anda membatalkan perpanjangan tersebut melalui toko aplikasi asal sebelum tanggal kedaluwarsa, lalu berlangganan kembali melalui toko aplikasi yang baru.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Pembaruan : %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Kelola langganan saya</string>
+    <string name="in_app_subscription_view_subscription_title">Berlangganan</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Langganan saat ini</string>
+    <string name="contacts_view_title">Kontak</string>
 </resources>

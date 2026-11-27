@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2025 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -28,19 +28,22 @@ package org.twinlife.twinme.audio;
 
 import static android.content.Intent.EXTRA_KEY_EVENT;
 
+import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
+import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.util.Log;
 import android.view.KeyEvent;
 
@@ -77,8 +80,6 @@ public class TwinmeAudioManager implements CallAudioManager {
     private static final String LOG_TAG = "TwinmeAudioManager";
     private static final boolean DEBUG = false;
 
-    private static final int MAX_VOLUME = 100;
-
     private static final Map<AudioDevice, Set<Integer>> AUDIO_DEVICE_TYPE_MAPPING = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ?
             Map.of(
                     AudioDevice.EARPIECE, Set.of(AudioDeviceInfo.TYPE_BUILTIN_EARPIECE),
@@ -87,12 +88,37 @@ public class TwinmeAudioManager implements CallAudioManager {
                     AudioDevice.BLUETOOTH, Set.of(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
             ) : Collections.emptyMap();
 
+    @SuppressLint("InlinedApi") // Some types are available only on API >= 26. They are inlined at compile-time so using them there is harmless.
+    private static final Set<Integer> EXTERNAL_AUDIO_DEVICE_TYPES = Set.of(
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_USB_DEVICE,
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+            AudioDeviceInfo.TYPE_BLE_HEADSET,
+            AudioDeviceInfo.TYPE_HEARING_AID
+    );
+
     /**
      * AudioManager state.
      */
     public enum AudioManagerState {
         UNINITIALIZED,
         RUNNING,
+    }
+
+    /**
+     * Listener given to startProximityRouting(): receives the output device the player must use.
+     */
+    public interface ProximityRoutingListener {
+
+        /**
+         * Called on the main thread when the player must change its output.
+         *
+         * @param device the device to pass to ExoPlayer.setPreferredAudioDevice(), or null for the default routing.
+         */
+        void onProximityRoutingDeviceChanged(@Nullable AudioDeviceInfo device);
     }
 
     @NonNull
@@ -123,10 +149,16 @@ public class TwinmeAudioManager implements CallAudioManager {
     // explicit selection based on choice by userSelectedAudioDevice.
     private AudioDevice userSelectedAudioDevice;
 
-    // Proximity sensor object. It measures the proximity of an object in cm
-    // relative to the view screen of a device and can therefore be used to
-    // assist device switching (close to ear <=> use headset earpiece if
-    // available, far from ear <=> use speaker phone).
+    // Non-null while the proximity routing started by startProximityRouting() is active.
+    @Nullable
+    private AudioDeviceCallback proximityDeviceCallback;
+    @Nullable
+    private ProximityRoutingListener proximityRoutingListener;
+    // Id of the device last given to the listener, 0 for the default routing.
+    private int proximityRoutingDeviceId;
+
+    // Proximity sensor used by the proximity routing to switch between earpiece and speaker.
+    // It only exists while no headset is connected.
     @Nullable
     private ProximitySensor proximitySensor;
 
@@ -136,7 +168,8 @@ public class TwinmeAudioManager implements CallAudioManager {
 
     // Contains a list of available audio devices. A Set collection is used to
     // avoid duplicate elements.
-    private Set<AudioDevice> audioDevices = new HashSet<>();
+    @NonNull
+    private final Set<AudioDevice> audioDevices = new HashSet<>();
 
     // Broadcast receiver for wired headset intent broadcasts.
     private final BroadcastReceiver wiredHeadsetReceiver;
@@ -155,27 +188,6 @@ public class TwinmeAudioManager implements CallAudioManager {
     private MediaSession mediaSession;
     @Nullable
     private RingtoneSoundType currentSoundType;
-
-    /**
-     * This method is called when the proximity sensor reports a state change,
-     * e.g. from "NEAR to FAR" or from "FAR to NEAR".
-     */
-    private void onProximitySensorChangedState() {
-        // The proximity sensor should only be activated when there are exactly two
-        // available audio devices.
-        if (audioDevices.size() == 2 && audioDevices.contains(AudioDevice.EARPIECE)
-                && audioDevices.contains(AudioDevice.SPEAKER_PHONE)) {
-            if (proximitySensor != null && proximitySensor.sensorReportsNearState()) {
-                // Sensor reports that a "handset is being held up to a person's ear",
-                // or "something is covering the light sensor".
-                setCommunicationDevice(AudioDevice.EARPIECE);
-            } else {
-                // Sensor reports that a "handset is removed from a person's ear", or
-                // "the light sensor is no longer covered".
-                setCommunicationDevice(AudioDevice.SPEAKER_PHONE);
-            }
-        }
-    }
 
     /* Receiver which handles changes in wired headset availability. */
     private class WiredHeadsetReceiver extends BroadcastReceiver {
@@ -216,7 +228,7 @@ public class TwinmeAudioManager implements CallAudioManager {
                     Log.d(LOG_TAG, "Already tried to recover or player already stopped, aborting");
                 }
 
-                releasePlayer();
+                stopPlayer();
                 return;
             }
 
@@ -224,41 +236,25 @@ public class TwinmeAudioManager implements CallAudioManager {
 
             currentSoundType = null;
 
+            // Only the incoming ringtones come from a user-selected URI which may be unreadable:
+            // retry them with the bundled ringtone. The other sound types already use a bundled
+            // resource, retrying the same URI is pointless.
             final int fallback;
-            final boolean repeat;
             switch (soundType) {
-                case RINGTONE_OUTGOING_CALL_CONNECTING:
-                    repeat = true;
-                    fallback = R.raw.connecting_ringtone;
-                    break;
-
-                case RINGTONE_OUTGOING_CALL_RINGING:
-                    repeat = true;
-                    fallback = R.raw.ringing_ringtone;
-                    break;
-
-                case RINGTONE_END:
-                    repeat = false;
-                    fallback = R.raw.call_end_ringtone;
-                    break;
-
                 case RINGTONE_INCOMING_AUDIO_CALL:
-                    repeat = true;
                     fallback = R.raw.audio_call_ringtone;
                     break;
 
                 case RINGTONE_INCOMING_VIDEO_CALL:
-                    repeat = true;
                     fallback = R.raw.video_call_ringtone;
                     break;
 
                 default:
-                    repeat = false;
-                    fallback = 0;
-                    break;
+                    stopPlayer();
+                    return;
             }
 
-            playMedia(soundType, Uri.parse("android.resource://" + context.getPackageName() + "/" + fallback), repeat);
+            playMedia(soundType, Uri.parse("android.resource://" + context.getPackageName() + "/" + fallback), true);
         }
     }
 
@@ -288,17 +284,8 @@ public class TwinmeAudioManager implements CallAudioManager {
         wiredHeadsetReceiver = new WiredHeadsetReceiver();
         amState = AudioManagerState.UNINITIALIZED;
 
-        // Create and initialize the proximity sensor.
-        // Tablet devices (e.g. Nexus 7) does not support proximity sensors.
-        // Note that, the sensor will not be active until start() has been called.
-        proximitySensor = ProximitySensor.create(context,
-                // This method will be called each time a state change is detected.
-                // Example: user holds his hand over the device (closer than ~5 cm),
-                // or removes his hand from the device.
-                this::onProximitySensorChangedState);
-
         if (DEBUG) {
-            Log.d(LOG_TAG, "WiredHeadsetReceiver.onReceive");
+            Log.d(LOG_TAG, "TwinmeAudioManager created");
         }
     }
 
@@ -426,6 +413,7 @@ public class TwinmeAudioManager implements CallAudioManager {
             result = audioManager.requestAudioFocus(audioFocusRequest);
         } else {
             // Request audio playout focus (without ducking) and install listener for changes in focus.
+            //noinspection deprecation
             result = audioManager.requestAudioFocus(audioFocusChangeListener,
                     AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE);
         }
@@ -455,8 +443,7 @@ public class TwinmeAudioManager implements CallAudioManager {
         bluetoothManager.start();
 
         // Do initial selection of audio device. This setting can later be changed
-        // either by adding/removing a BT or wired headset or by covering/uncovering
-        // the proximity sensor.
+        // either by adding/removing a BT or wired headset or by the user.
         updateAudioDeviceState();
 
         // Register receiver for broadcast intents related to adding/removing a
@@ -476,11 +463,20 @@ public class TwinmeAudioManager implements CallAudioManager {
 
         releasePlayer();
 
+        if (vibrator != null) {
+            vibrator.cancel();
+            vibrator = null;
+        }
+
         // Hack to detect whether we're using Telecom. We can't use isTelecomSupported() because
         // at this point CallService.mActiveCall is already null.
         // audioFocusChangeListener == null => we were using Telecom when start() was called.
         if (audioFocusChangeListener == null) {
-            // Other resources are not initialized when using Telecom.
+            // Other resources are not initialized when using Telecom, but the state must still be
+            // reset so that a later start() is not refused as "already active".
+            amState = AudioManagerState.UNINITIALIZED;
+            audioManagerEvents = null;
+            clearCommunicationDevice();
             return;
         }
 
@@ -499,7 +495,13 @@ public class TwinmeAudioManager implements CallAudioManager {
         bluetoothManager.stop();
 
         // Restore previously stored audio states.
-        setSpeakerphoneOn(savedIsSpeakerPhoneOn);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // The communication device selected during the call is kept by the system until the
+            // process dies: always clear it so that the default routing applies again.
+            clearCommunicationDevice();
+        } else {
+            setSpeakerphoneOn(savedIsSpeakerPhoneOn);
+        }
         setMicrophoneMute(savedIsMicrophoneMute);
         setMode(savedAudioMode);
 
@@ -509,17 +511,13 @@ public class TwinmeAudioManager implements CallAudioManager {
                 audioManager.abandonAudioFocusRequest(audioFocusRequest);
             }
         } else {
+            //noinspection deprecation
             audioManager.abandonAudioFocus(audioFocusChangeListener);
         }
         audioFocusChangeListener = null;
 
         if (DEBUG) {
             Log.d(LOG_TAG, "Abandoned audio focus for VOICE_CALL streams");
-        }
-
-        if (proximitySensor != null) {
-            proximitySensor.stop();
-            proximitySensor = null;
         }
 
         audioManagerEvents = null;
@@ -545,7 +543,7 @@ public class TwinmeAudioManager implements CallAudioManager {
         if (audioManagerEvents != null) {
             final long now = System.currentTimeMillis();
             if (now - lastMediaButtonTime > holdDelay) {
-                lastMediaButtonTime = holdDelay;
+                lastMediaButtonTime = now;
                 audioManagerEvents.onMediaButton(buttonEvent);
             }
         }
@@ -602,6 +600,7 @@ public class TwinmeAudioManager implements CallAudioManager {
                 if (bluetoothManager.getState() == BluetoothManager.State.SCO_CONNECTED) {
                     selectedAudioDevice = AudioDevice.BLUETOOTH;
                 } else {
+                    //noinspection deprecation
                     selectedAudioDevice = audioManager.isSpeakerphoneOn() ? AudioDevice.SPEAKER_PHONE : AudioDevice.EARPIECE;
                 }
             }
@@ -611,7 +610,7 @@ public class TwinmeAudioManager implements CallAudioManager {
 
     public boolean isHeadsetAvailable() {
 
-        return audioDevices != null && (audioDevices.contains(AudioDevice.BLUETOOTH) || audioDevices.contains(AudioDevice.WIRED_HEADSET));
+        return audioDevices.contains(AudioDevice.BLUETOOTH) || audioDevices.contains(AudioDevice.WIRED_HEADSET);
     }
 
     @Nullable
@@ -621,7 +620,7 @@ public class TwinmeAudioManager implements CallAudioManager {
 
     @NonNull
     public Set<AudioDevice> getAudioDevices() {
-        return audioDevices;
+        return Collections.unmodifiableSet(audioDevices);
     }
 
     /**
@@ -655,6 +654,7 @@ public class TwinmeAudioManager implements CallAudioManager {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setSpeakerphoneCommunicationDevice(on);
             } else {
+                //noinspection deprecation
                 audioManager.setSpeakerphoneOn(on);
                 updateAudioDeviceState();
             }
@@ -673,6 +673,7 @@ public class TwinmeAudioManager implements CallAudioManager {
             AudioDeviceInfo audioDeviceInfo = audioManager.getCommunicationDevice();
             return audioDeviceInfo != null && audioDeviceInfo.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER;
         } else {
+            //noinspection deprecation
             return audioManager.isSpeakerphoneOn();
         }
     }
@@ -762,6 +763,19 @@ public class TwinmeAudioManager implements CallAudioManager {
         return null;
     }
 
+    /**
+     * Clear the communication device selected by setCommunicationDevice() (Android 12+ only, no-op otherwise).
+     */
+    private void clearCommunicationDevice() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "clearCommunicationDevice");
+        }
+
+        if (audioManager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            audioManager.clearCommunicationDevice();
+        }
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void setSpeakerphoneCommunicationDevice(boolean on) {
         if (DEBUG) {
@@ -826,7 +840,7 @@ public class TwinmeAudioManager implements CallAudioManager {
                     Log.d(LOG_TAG, "hasWiredHeadset: found wired headset");
                 }
                 return true;
-            } else if (type == AudioDeviceInfo.TYPE_USB_DEVICE) {
+            } else if (type == AudioDeviceInfo.TYPE_USB_DEVICE || type == AudioDeviceInfo.TYPE_USB_HEADSET) {
                 if (DEBUG) {
                     Log.d(LOG_TAG, "hasWiredHeadset: found USB audio device");
                 }
@@ -889,7 +903,8 @@ public class TwinmeAudioManager implements CallAudioManager {
         // Store state which is set to true if the device list has changed.
         boolean audioDeviceSetUpdated = !audioDevices.equals(newAudioDevices);
         // Update the existing audio device set.
-        audioDevices = newAudioDevices;
+        audioDevices.clear();
+        audioDevices.addAll(newAudioDevices);
         // Correct user selected audio devices if needed.
         if (state == BluetoothManager.State.HEADSET_UNAVAILABLE
                 && userSelectedAudioDevice == AudioDevice.BLUETOOTH) {
@@ -993,22 +1008,242 @@ public class TwinmeAudioManager implements CallAudioManager {
         return bluetoothManager instanceof LegacyBluetoothManager;
     }
 
-    public int getSavedAudioMode() {
+    /**
+     * Audio usage the player must use with the proximity routing, see startProximityRouting().
+     */
+    public static @C.AudioUsage int getProximityRoutingAudioUsage() {
+        return useLegacyProximityRouting() ? C.USAGE_VOICE_COMMUNICATION : C.USAGE_MEDIA;
+    }
+
+    /**
+     * Route the audio to the earpiece while the device is held to the ear and to the speaker otherwise.
+     * <p>
+     * Used for audio message playback and must be called before the player starts. The player must
+     * use the audio usage returned by getProximityRoutingAudioUsage().
+     * Calls handle proximity in CallActivity because they also manage the screen-off wake lock
+     * and must keep the speaker button state consistent.
+     * </p>
+     * <p>
+     * On SDK >= 31 (Android 12) the player uses the media usage, so that the media volume applies,
+     * and is routed explicitly through ExoPlayer.setPreferredAudioDevice(): the listener receives
+     * the built-in earpiece while the sensor reports the near state and null otherwise, which
+     * restores the default routing. Neither the audio mode nor the communication device is changed.
+     * </p>
+     * <p>
+     * Below, some vendors (Huawei) ignore the explicit routing of a media track to the earpiece, and
+     * in MODE_IN_COMMUNICATION the audio policy caps every other stream at the voice call volume.
+     * The player therefore uses the voice communication usage, the audio mode is set to
+     * MODE_IN_COMMUNICATION, and the proximity changes toggle the speakerphone. The mode is entered
+     * once, when the sensor starts, because switching it mutes the audio for a noticeable amount
+     * of time. The volume is then the call volume, which the volume keys adjust during playback.
+     * The listener is not called in that case.
+     * </p>
+     * <p>
+     * While a wired, USB or Bluetooth output is connected the default routing follows it and the
+     * sensor is not used. Devices plugged or unplugged during playback are handled through an
+     * AudioDeviceCallback.
+     * </p>
+     */
+    public void startProximityRouting(@NonNull ProximityRoutingListener listener) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "getSavedAudioMode");
+            Log.d(LOG_TAG, "startProximityRouting");
         }
 
-        return savedAudioMode;
+        ThreadUtils.checkIsOnMainThread();
+        if (proximityDeviceCallback != null || audioManager == null) {
+            return;
+        }
+
+        proximityRoutingListener = listener;
+        proximityRoutingDeviceId = 0;
+        proximityDeviceCallback = new AudioDeviceCallback() {
+            @Override
+            public void onAudioDevicesAdded(AudioDeviceInfo[] addedDevices) {
+                updateProximityRouting();
+            }
+
+            @Override
+            public void onAudioDevicesRemoved(AudioDeviceInfo[] removedDevices) {
+                updateProximityRouting();
+            }
+        };
+        // A null handler runs the callback on the main looper. The system also invokes it once on
+        // registration with the connected devices, which performs the initial routing decision.
+        audioManager.registerAudioDeviceCallback(proximityDeviceCallback, null);
+        updateProximityRouting();
+    }
+
+    /**
+     * Find a connected output device of the given AudioDeviceInfo type, null when there is none.
+     */
+    @Nullable
+    private AudioDeviceInfo findOutputDevice(int type) {
+        if (audioManager == null) {
+            return null;
+        }
+        for (AudioDeviceInfo device : audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            if (device.getType() == type) {
+                return device;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Stop the proximity routing started by startProximityRouting() and restore the default routing.
+     */
+    public void stopProximityRouting() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "stopProximityRouting");
+        }
+
+        ThreadUtils.checkIsOnMainThread();
+        if (proximityDeviceCallback == null || audioManager == null) {
+            return;
+        }
+
+        audioManager.unregisterAudioDeviceCallback(proximityDeviceCallback);
+        proximityDeviceCallback = null;
+        stopProximitySensor();
+        proximityRoutingListener = null;
+    }
+
+    /**
+     * Reconcile the sensor with the connected devices: a headset takes the default routing,
+     * otherwise the sensor drives the earpiece and the speaker.
+     */
+    private void updateProximityRouting() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "updateProximityRouting");
+        }
+
+        ThreadUtils.checkIsOnMainThread();
+        if (proximityDeviceCallback == null || audioManager == null) {
+            return;
+        }
+
+        if (hasExternalAudioOutput()) {
+            stopProximitySensor();
+            return;
+        }
+
+        if (proximitySensor == null) {
+            if (useLegacyProximityRouting()) {
+                setMode(AudioManager.MODE_IN_COMMUNICATION);
+            }
+            proximitySensor = ProximitySensor.create(context, this::onProximitySensorChangedState);
+            proximitySensor.start();
+        }
+        applyProximityRoutingDevice();
+    }
+
+    /**
+     * True when a wired, USB or Bluetooth output is connected: the default routing already targets
+     * it and the proximity routing must not force the speaker or the earpiece.
+     */
+    private boolean hasExternalAudioOutput() {
+        if (audioManager == null) {
+            return false;
+        }
+        for (AudioDeviceInfo device : audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            if (EXTERNAL_AUDIO_DEVICE_TYPES.contains(device.getType())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Below Android 12 the routing goes through the audio mode and the speakerphone, see startProximityRouting().
+     */
+    private static boolean useLegacyProximityRouting() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S;
+    }
+
+    /**
+     * Stop the sensor if it runs and restore the default routing, which follows a headset when present.
+     */
+    private void stopProximitySensor() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "stopProximitySensor");
+        }
+
+        if (proximitySensor == null) {
+            return;
+        }
+
+        proximitySensor.stop();
+        proximitySensor = null;
+
+        if (useLegacyProximityRouting()) {
+            if (audioManager != null) {
+                //noinspection deprecation
+                audioManager.setSpeakerphoneOn(false);
+            }
+            setMode(AudioManager.MODE_NORMAL);
+        } else {
+            // Gives null to the listener since the sensor is gone.
+            applyProximityRoutingDevice();
+        }
+    }
+
+    private void onProximitySensorChangedState() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onProximitySensorChangedState");
+        }
+
+        if (proximitySensor == null) {
+            return;
+        }
+
+        applyProximityRoutingDevice();
+    }
+
+    /**
+     * Select the earpiece while the sensor reports the near state, the speaker or the default
+     * routing otherwise. On Android 12+ the listener is only called when the device changes.
+     */
+    private void applyProximityRoutingDevice() {
+        final boolean near = proximitySensor != null && proximitySensor.sensorReportsNearState();
+
+        if (useLegacyProximityRouting()) {
+            // Call AudioManager directly: setSpeakerphoneOn() runs updateAudioDeviceState(),
+            // which expects the state initialized by start() and is not used for proximity routing.
+            if (proximitySensor != null && audioManager != null) {
+                //noinspection deprecation
+                audioManager.setSpeakerphoneOn(!near);
+            }
+            return;
+        }
+
+        if (proximityRoutingListener == null) {
+            return;
+        }
+
+        final AudioDeviceInfo device;
+        if (near) {
+            // Null on a device without earpiece, which keeps the default routing.
+            device = findOutputDevice(AudioDeviceInfo.TYPE_BUILTIN_EARPIECE);
+        } else {
+            device = null;
+        }
+
+        final int deviceId = device == null ? 0 : device.getId();
+        if (deviceId == proximityRoutingDeviceId) {
+            return;
+        }
+        proximityRoutingDeviceId = deviceId;
+
+        if (DEBUG) {
+            Log.d(LOG_TAG, "applyProximityRoutingDevice: device=" + (device == null ? "default" : device.getProductName()));
+        }
+        proximityRoutingListener.onProximityRoutingDeviceChanged(device);
     }
 
     public void startRingtone(@NonNull RingtoneSoundType type, @Nullable CallStatus mode) {
         if (DEBUG) {
             Log.d(LOG_TAG, "startRingtone type=" + type + " mode=" + mode);
         }
-
-        // Tell BluetoothLEAManager that we're playing a ringtone
-        // for the media button hack (see TwinmeOnCommunicationDeviceChangedListener.onCommunicationDeviceChanged)
-        bluetoothManager.setRingtonePlaying(true);
 
         if ((type == RingtoneSoundType.RINGTONE_INCOMING_AUDIO_CALL || type == RingtoneSoundType.RINGTONE_INCOMING_VIDEO_CALL) && twinmeContext.getNotificationCenter().isDoNotDisturb()) {
             if (DEBUG) {
@@ -1026,6 +1261,10 @@ public class TwinmeAudioManager implements CallAudioManager {
             Log.e(LOG_TAG, "audioManager not defined, this should not happen");
             return;
         }
+
+        // Tell BluetoothLEAManager that we're playing a ringtone
+        // for the media button hack (see TwinmeOnCommunicationDeviceChangedListener.onCommunicationDeviceChanged)
+        bluetoothManager.setRingtonePlaying(true);
 
         int ringerMode = audioManager.getRingerMode();
 
@@ -1075,10 +1314,8 @@ public class TwinmeAudioManager implements CallAudioManager {
         if (mode != null) {
             switch (mode) {
                 case IN_CALL:
-                case IN_VIDEO_BELL:
                 case OUTGOING_CALL:
                 case OUTGOING_VIDEO_CALL:
-                case OUTGOING_VIDEO_BELL:
                 case ACCEPTED_OUTGOING_CALL:
                 case TERMINATED:
                 case FALLBACK:
@@ -1088,7 +1325,6 @@ public class TwinmeAudioManager implements CallAudioManager {
 
                 case INCOMING_CALL:
                 case INCOMING_VIDEO_CALL:
-                case INCOMING_VIDEO_BELL:
                 case ACCEPTED_INCOMING_CALL:
                     setMode(AudioManager.MODE_RINGTONE);
                     playRingtone = ringerMode == AudioManager.RINGER_MODE_NORMAL;
@@ -1113,17 +1349,36 @@ public class TwinmeAudioManager implements CallAudioManager {
         }
 
         if (vibrating) {
-            Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+            final Vibrator vibrator;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                VibratorManager vibratorManager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                vibrator = vibratorManager != null ? vibratorManager.getDefaultVibrator() : null;
+            } else {
+                //noinspection deprecation
+                vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+            }
+            if (vibrator == null) {
+                Log.w(LOG_TAG, "No vibrator available");
+                return;
+            }
 
             long[] pattern = {0L, 500L, 600L, 1100L, 1200L, 1700L};
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                VibrationAttributes vibrationAttributes = new VibrationAttributes.Builder()
+                        .setUsage(VibrationAttributes.USAGE_RINGTONE)
+                        .build();
+                VibrationEffect effect = VibrationEffect.createWaveform(pattern, 1);
+                vibrator.vibrate(effect, vibrationAttributes);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 android.media.AudioAttributes audioAttributesRingtone = new android.media.AudioAttributes.Builder()
                         .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                         .build();
                 VibrationEffect effect = VibrationEffect.createWaveform(pattern, 1);
-                twinmeContext.execute(() -> vibrator.vibrate(effect, audioAttributesRingtone));
+                //noinspection deprecation
+                vibrator.vibrate(effect, audioAttributesRingtone);
             } else {
-                twinmeContext.execute(() -> vibrator.vibrate(pattern, 1));
+                //noinspection deprecation
+                vibrator.vibrate(pattern, 1);
             }
             this.vibrator = vibrator;
         }
@@ -1177,24 +1432,20 @@ public class TwinmeAudioManager implements CallAudioManager {
         final Player player;
         final Vibrator vibrator;
         synchronized (this) {
-            if (mediaSession == null) {
-                return;
-            }
-
-            player = mediaSession.getPlayer();
             vibrator = this.vibrator;
-            currentSoundType = null;
             this.vibrator = null;
+            currentSoundType = null;
+            player = mediaSession != null ? mediaSession.getPlayer() : null;
         }
-
-        player.stop();
-        player.clearMediaItems();
 
         if (vibrator != null) {
             vibrator.cancel();
         }
-
-        setMode(AudioManager.MODE_IN_COMMUNICATION);
+        if (player != null) {
+            player.stop();
+            player.clearMediaItems();
+            setMode(AudioManager.MODE_IN_COMMUNICATION);
+        }
     }
 
     public void setSpeaker(boolean audioSpeaker) {
@@ -1220,7 +1471,7 @@ public class TwinmeAudioManager implements CallAudioManager {
      */
     public void initDevice(boolean videoCall) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "initOutput: videoCall=" + videoCall);
+            Log.d(LOG_TAG, "initDevice: videoCall=" + videoCall);
         }
 
         if (audioManager == null) {
@@ -1241,9 +1492,21 @@ public class TwinmeAudioManager implements CallAudioManager {
             }
 
             boolean headsetAvailable = false;
+
+            Set<Integer> headsets = new HashSet<>();
+
+            Set<Integer> bluetoothDevices = AUDIO_DEVICE_TYPE_MAPPING.get(AudioDevice.BLUETOOTH);
+            if (bluetoothDevices != null) {
+                headsets.addAll(bluetoothDevices);
+            }
+
+            Set<Integer> wiredHeadsetDevices = AUDIO_DEVICE_TYPE_MAPPING.get(AudioDevice.WIRED_HEADSET);
+            if (wiredHeadsetDevices != null) {
+                headsets.addAll(wiredHeadsetDevices);
+            }
+
             for (AudioDeviceInfo device : audioManager.getAvailableCommunicationDevices()) {
-                if (AUDIO_DEVICE_TYPE_MAPPING.get(AudioDevice.BLUETOOTH).contains(device.getType()) ||
-                        AUDIO_DEVICE_TYPE_MAPPING.get(AudioDevice.WIRED_HEADSET).contains(device.getType())) {
+                if (headsets.contains(device.getType())) {
                     headsetAvailable = true;
                     break;
                 }
@@ -1271,22 +1534,19 @@ public class TwinmeAudioManager implements CallAudioManager {
     }
 
     /**
-     * Ensure the volume is in the appropriate boundaries, and apply it to the player.
-     * <p>
-     * Note: see <a href="https://stackoverflow.com/questions/5215459/android-mediaplayer-setvolume-function">this SO thread</a>
-     * for a discussion on how to scale the volume in a way which feels natural to human ears (i.e. going from 75% to 100% feels 25% louder).
-     * For now we use a simple linear scale, which does the job for ringtone volume, but may not be appropriate for controlling music or video volume.
-     * </p>
-     *
-     * @param player
-     * @param volume min value is 0 (no sound), max value is 100 (full volume). Values less than 0 will be converted to 0, values greater than 100 will be converted to 100.
+     * Stop the player and drop its media item but keep the session alive so that a later
+     * startRingtone() (such as the end-of-call tone) can still play.
      */
-    public void setMediaPlayerVolume(@NonNull MediaPlayer player, int volume) {
-        volume = Math.min(volume, MAX_VOLUME);
-        volume = Math.max(volume, 0);
+    private void stopPlayer() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "stopPlayer");
+        }
 
-        final float v = (float) volume / MAX_VOLUME;
-        player.setVolume(v, v);
+        final MediaSession session = mediaSession;
+        if (session != null) {
+            session.getPlayer().stop();
+            session.getPlayer().clearMediaItems();
+        }
     }
 
     /**

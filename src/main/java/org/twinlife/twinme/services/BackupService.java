@@ -11,6 +11,7 @@ package org.twinlife.twinme.services;
 import android.app.Service;
 import android.content.Intent;
 import android.os.Binder;
+import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
@@ -40,7 +41,6 @@ import org.twinlife.twinme.ui.Intents;
 import org.twinlife.twinme.utils.BackupStats;
 import org.twinlife.twinme.utils.MnemonicCodeUtils;
 
-import java.io.File;
 import java.io.Serializable;
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -268,6 +268,9 @@ public class BackupService extends Service {
     private JobService.NetworkLock mNetworkLock;
     private boolean mIsTwinlifeReady;
 
+    // Set while a backup verify is running: a verify which fails is only reported by a TERMINATED state.
+    private volatile boolean mVerifying;
+
     @Nullable
     private UUID mBackupId;
 
@@ -395,13 +398,16 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "onActionStartBackup: intent=" + intent);
         }
 
-        if (mBackupService == null) {
+        final org.twinlife.twinlife.BackupService backupService = mBackupService;
+        final TwinmeContext twinmeContext = mTwinmeContext;
+
+        if (backupService == null) {
             Log.e(LOG_TAG, "mBackupService is null");
             onBackupError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
         }
 
-        if (mTwinmeContext == null) {
+        if (twinmeContext == null) {
             Log.e(LOG_TAG, "mTwinmeContext is null");
             onBackupError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
@@ -432,9 +438,12 @@ public class BackupService extends Service {
             return;
         }
 
-        mTwinmeContext.execute(() -> {
+        mVerifying = false;
+        resetErrorState();
+
+        twinmeContext.execute(() -> {
             startSelf();
-            mBackupService.backup(passwordBytes, SUPPORTED_SCHEMA_IDS);
+            backupService.backup(passwordBytes, SUPPORTED_SCHEMA_IDS);
         });
     }
 
@@ -446,15 +455,7 @@ public class BackupService extends Service {
         mBackupState = BackupState.CANCELED;
         mBackupId = null;
 
-        if (mBackupFilePath != null) {
-            File backupFile = new File(mBackupFilePath);
-            if (backupFile.exists()) {
-                if (!backupFile.delete()) {
-                    Log.e(LOG_TAG, "Couldn't delete backup file " + backupFile);
-                }
-            }
-        }
-
+        // The backup file is removed by the framework at the next backup or application start.
         mBackupFilePath = null;
         mStats.clear();
     }
@@ -472,13 +473,16 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "onActionStartRestore: intent=" + intent);
         }
 
-        if (mBackupService == null) {
+        final org.twinlife.twinlife.BackupService backupService = mBackupService;
+        final TwinmeContext twinmeContext = mTwinmeContext;
+
+        if (backupService == null) {
             Log.e(LOG_TAG, "mBackupService is null");
             onRestoreError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
         }
 
-        if (mTwinmeContext == null) {
+        if (twinmeContext == null) {
             Log.e(LOG_TAG, "mTwinmeContext is null");
             onRestoreError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
@@ -505,9 +509,12 @@ public class BackupService extends Service {
             return;
         }
 
-        mTwinmeContext.execute(() -> {
+        mVerifying = false;
+        resetErrorState();
+
+        twinmeContext.execute(() -> {
             startSelf();
-            mBackupService.restore(password, filePath, SUPPORTED_SCHEMA_IDS, inPlace, mTwinmeContext);
+            backupService.restore(password, filePath, SUPPORTED_SCHEMA_IDS, inPlace, twinmeContext);
         });
     }
 
@@ -516,19 +523,22 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "onActionCommitRestore: intent=" + intent);
         }
 
-        if (mBackupService == null) {
+        final org.twinlife.twinlife.BackupService backupService = mBackupService;
+        final TwinmeContext twinmeContext = mTwinmeContext;
+
+        if (backupService == null) {
             Log.e(LOG_TAG, "mBackupService is null");
             onRestoreError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
         }
 
-        if (mTwinmeContext == null) {
+        if (twinmeContext == null) {
             Log.e(LOG_TAG, "mTwinmeContext is null");
             onRestoreError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
         }
 
-        mTwinmeContext.execute(() -> mBackupService.commitRestore());
+        twinmeContext.execute(backupService::commitRestore);
     }
 
     private void onActionCancelRestore(@NonNull Intent intent) {
@@ -536,19 +546,22 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "onActionCancelRestore: intent=" + intent);
         }
 
-        if (mBackupService == null) {
+        final org.twinlife.twinlife.BackupService backupService = mBackupService;
+        final TwinmeContext twinmeContext = mTwinmeContext;
+
+        if (backupService == null) {
             Log.e(LOG_TAG, "mBackupService is null");
             onRestoreError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
         }
 
-        if (mTwinmeContext == null) {
+        if (twinmeContext == null) {
             Log.e(LOG_TAG, "mTwinmeContext is null");
             onRestoreError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
         }
 
-        mTwinmeContext.execute(() -> mBackupService.cancelRestore());
+        twinmeContext.execute(backupService::cancelRestore);
     }
 
     private void onActionGenerateWords(@NonNull Intent intent) {
@@ -575,19 +588,22 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "deleteBackups: consumer=" + consumer);
         }
 
-        if (mBackupService == null) {
+        final org.twinlife.twinlife.BackupService backupService = mBackupService;
+        final TwinmeContext twinmeContext = mTwinmeContext;
+
+        if (backupService == null) {
             Log.e(LOG_TAG, "mBackupService is null");
             consumer.onGet(ErrorCode.LIBRARY_ERROR, null);
             return;
         }
 
-        if (mTwinmeContext == null) {
+        if (twinmeContext == null) {
             Log.e(LOG_TAG, "mTwinmeContext is null");
             consumer.onGet(ErrorCode.LIBRARY_ERROR, null);
             return;
         }
 
-        mTwinmeContext.execute(() -> mBackupService.deleteBackups(consumer));
+        twinmeContext.execute(() -> backupService.deleteBackups(consumer));
     }
 
     public void getAllBackups(@NonNull Consumer<List<BackupInfo>> consumer) {
@@ -595,19 +611,22 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "getAllBackups: consumer=" + consumer);
         }
 
-        if (mBackupService == null) {
+        final org.twinlife.twinlife.BackupService backupService = mBackupService;
+        final TwinmeContext twinmeContext = mTwinmeContext;
+
+        if (backupService == null) {
             Log.e(LOG_TAG, "mBackupService is null");
             consumer.onGet(ErrorCode.LIBRARY_ERROR, Collections.emptyList());
             return;
         }
 
-        if (mTwinmeContext == null) {
+        if (twinmeContext == null) {
             Log.e(LOG_TAG, "mTwinmeContext is null");
             consumer.onGet(ErrorCode.LIBRARY_ERROR, Collections.emptyList());
             return;
         }
 
-        mTwinmeContext.execute(() -> mBackupService.getAllBackups(consumer));
+        twinmeContext.execute(() -> backupService.getAllBackups(consumer));
     }
 
     private void onActionVerifyBackup(@NonNull Intent intent) {
@@ -615,13 +634,16 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "onActionVerifyBackup: intent=" + intent);
         }
 
-        if (mBackupService == null) {
+        final org.twinlife.twinlife.BackupService backupService = mBackupService;
+        final TwinmeContext twinmeContext = mTwinmeContext;
+
+        if (backupService == null) {
             Log.e(LOG_TAG, "mBackupService is null");
             onRestoreError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
         }
 
-        if (mTwinmeContext == null) {
+        if (twinmeContext == null) {
             Log.e(LOG_TAG, "mTwinmeContext is null");
             onRestoreError(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR, ErrorCode.LIBRARY_ERROR);
             return;
@@ -641,9 +663,12 @@ public class BackupService extends Service {
             return;
         }
 
-        mTwinmeContext.execute(() -> {
+        mVerifying = true;
+        resetErrorState();
+
+        twinmeContext.execute(() -> {
             startSelf();
-            mBackupService.verifyBackup(password, filePath, SUPPORTED_SCHEMA_IDS);
+            backupService.verifyBackup(password, filePath, SUPPORTED_SCHEMA_IDS);
         });
     }
 
@@ -652,13 +677,16 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "onActionCheckFileCompatibility: intent=" + intent);
         }
 
-        if (mBackupService == null) {
+        final org.twinlife.twinlife.BackupService backupService = mBackupService;
+        final TwinmeContext twinmeContext = mTwinmeContext;
+
+        if (backupService == null) {
             Log.e(LOG_TAG, "mBackupService is null");
             sendCheckFileCompatibilityResult(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR);
             return;
         }
 
-        if (mTwinmeContext == null) {
+        if (twinmeContext == null) {
             Log.e(LOG_TAG, "mTwinmeContext is null");
             sendCheckFileCompatibilityResult(org.twinlife.twinlife.BackupService.ErrorCode.INTERNAL_ERROR);
             return;
@@ -672,8 +700,8 @@ public class BackupService extends Service {
             return;
         }
 
-        mTwinmeContext.execute(() -> {
-            org.twinlife.twinlife.BackupService.ErrorCode result = mBackupService.checkFileCompatibility(filePath);
+        twinmeContext.execute(() -> {
+            org.twinlife.twinlife.BackupService.ErrorCode result = backupService.checkFileCompatibility(filePath);
             sendCheckFileCompatibilityResult(result);
         });
     }
@@ -715,13 +743,7 @@ public class BackupService extends Service {
             mNotificationCenter.cancel(mNotificationId);
         }
 
-        if (mNetworkLock != null) {
-            mNetworkLock.release();
-        }
-
-        if (mProcessingLock != null) {
-            mProcessingLock.release();
-        }
+        releaseLocks();
 
         super.onDestroy();
     }
@@ -763,6 +785,14 @@ public class BackupService extends Service {
 
         mRestoreState = RestoreState.TERMINATED;
         mTerminateReason = terminateReason;
+
+        if (terminateReason == org.twinlife.twinlife.BackupService.TerminateReason.SUCCESS) {
+            TwinmeApplicationImpl twinmeApplication = TwinmeApplicationImpl.getInstance(this);
+            if (twinmeApplication != null) {
+                twinmeApplication.hideWelcomeScreen();
+            }
+        }
+
         sendMessage(MESSAGE_RESTORE_STATE);
 
         finish();
@@ -776,6 +806,9 @@ public class BackupService extends Service {
         mBackupErrorCode = backupErrorCode;
         mBaseErrorCode = baseErrorCode;
         sendMessage(MESSAGE_BACKUP_ERROR);
+
+        // A backup error is always final.
+        finish();
     }
 
     private void onRestoreError(@NonNull org.twinlife.twinlife.BackupService.ErrorCode backupErrorCode, @Nullable ErrorCode baseErrorCode) {
@@ -809,6 +842,12 @@ public class BackupService extends Service {
         }
 
         sendMessage(MESSAGE_RESTORE_STATE);
+
+        // A verify which fails does not call onVerifyReport() nor onTerminateRestore().
+        if (mVerifying && state == RestoreState.TERMINATED) {
+            mVerifying = false;
+            finish();
+        }
     }
 
     private void onHeaderInfo(@NonNull BackupHeaderInfo backupHeaderInfo, @Nullable UUID lastBackupId, long lastBackupTimestamp) {
@@ -827,6 +866,7 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "onVerifyReport: report=" + report);
         }
 
+        mVerifying = false;
         mRestoreReport = new RestoreReport(report);
 
         sendMessage(MESSAGE_VERIFY_REPORT);
@@ -894,7 +934,7 @@ public class BackupService extends Service {
         sendBroadcast(intent);
     }
 
-    private void startSelf() {
+    private synchronized void startSelf() {
         if (DEBUG) {
             Log.d(LOG_TAG, "startSelf");
         }
@@ -903,10 +943,15 @@ public class BackupService extends Service {
         if (twinmeApplication != null && mTwinmeContext != null) {
 
             // Get the power processing lock to tell the system we need the CPU.
-            mProcessingLock = twinmeApplication.allocateProcessingLock();
+            // Keep the locks we already have: startSelf() is called for each backup, restore or verify request.
+            if (mProcessingLock == null) {
+                mProcessingLock = twinmeApplication.allocateProcessingLock();
+            }
 
             // We also need the network for the lifetime of this service.
-            mNetworkLock = twinmeApplication.allocateNetworkLock();
+            if (mNetworkLock == null) {
+                mNetworkLock = twinmeApplication.allocateNetworkLock();
+            }
 
             mNotificationCenter = mTwinmeContext.getNotificationCenter();
             mNotificationId = mNotificationCenter.startBackupService(this, 0);
@@ -918,14 +963,51 @@ public class BackupService extends Service {
             Log.d(LOG_TAG, "finish");
         }
 
-        stopForeground(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+        } else {
+            //noinspection deprecation
+            stopForeground(true);
+        }
 
         // Force a cancel of the notification since the service may not be associated with the notification
         // if the service was started while in background and with battery restrictions.
         if (mNotificationCenter != null && mNotificationId > 0) {
             mNotificationCenter.cancel(mNotificationId);
         }
+
+        releaseLocks();
         stopSelf();
+    }
+
+    private synchronized void releaseLocks() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "releaseLocks");
+        }
+
+        if (mNetworkLock != null) {
+            mNetworkLock.release();
+            mNetworkLock = null;
+        }
+
+        if (mProcessingLock != null) {
+            mProcessingLock.release();
+            mProcessingLock = null;
+        }
+    }
+
+    private void resetErrorState() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "resetErrorState");
+        }
+
+        // Every message carries these fields: don't report the result of a previous operation.
+        mBackupErrorCode = null;
+        mBaseErrorCode = null;
+        mTerminateReason = null;
+        mServerTwincodeDeleteErrors = null;
+        mLocalObjectSyncErrors = null;
+        mLocalObjectDeleteErrors = null;
     }
 
     private class BackupServiceObserver implements org.twinlife.twinlife.BackupService.ServiceObserver {

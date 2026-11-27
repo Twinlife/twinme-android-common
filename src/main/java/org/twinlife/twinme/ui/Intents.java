@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2017-2024 twinlife SA.
+ *  Copyright (c) 2017-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -75,7 +75,6 @@ public class Intents {
     public static final String INTENT_INVITATION_MODE = "org.twinlife.device.android.twinme.InvitationMode";
     public static final String INTENT_CAPTURED_FILE = "org.twinlife.device.android.twinme.CapturedFile";
     public static final String INTENT_SELECTED_FILES = "org.twinlife.device.android.twinme.SelectedFiles";
-    public static final String INTENT_DIRECT_SHARE_FILES = "org.twinlife.device.android.twinme.DirectShareFiles";
     public static final String INTENT_TEXT_MESSAGE = "org.twinlife.device.android.twinme.TextMessage";
     public static final String INTENT_RESET_CONVERSATION_NAME = "org.twinlife.device.android.twinme.ResetConversationName";
     public static final String INTENT_MAX_NUMBER_COUNT = "org.twinlife.device.android.twinme.MaxNumberCount";
@@ -117,4 +116,12 @@ public class Intents {
     public static final String INTENT_PROXY = "org.twinlife.device.android.twinme.Proxy";
     public static final String INTENT_POLL_INFO = "org.twinlife.device.android.twinme.PollInfo";
     public static final String INTENT_SHARE_CONTACT_ID = "org.twinlife.device.android.twinme.ShareContactId";
+    public static final String INTENT_AUTHENTICATOR_ID = "org.twinlife.device.android.twinme.AuthenticatorId";
+    public static final String INTENT_AUTHENTICATOR_NAME = "org.twinlife.device.android.twinme.AuthenticatorName";
+    public static final String INTENT_AUTHENTICATOR_IMAGE_ID = "org.twinlife.device.android.twinme.AuthenticatorImageId";
+    public static final String INTENT_AUTHENTICATE_DEADLINE = "org.twinlife.device.android.twinme.AuthenticateDeadline";
+    public static final String INTENT_AUTHENTICATE_SECRET_CODE = "org.twinlife.device.android.twinme.AuthenticateSecretCode";
+    public static final String INTENT_AUTHENTICATOR_BIND_REQUEST = "org.twinlife.device.android.twinme.AuthenticatorBindRequest";
+    public static final String INTENT_AUTHENTICATOR_MODE = "org.twinlife.device.android.twinme.AuthenticatorMode";
+
 }

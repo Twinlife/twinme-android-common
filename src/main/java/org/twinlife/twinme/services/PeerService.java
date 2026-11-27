@@ -100,8 +100,10 @@ public class PeerService extends Service implements JobService.Observer {
         if (!sIsRunning) {
             Intent intent = new Intent(context, PeerService.class);
 
-            intent.putExtra(Intents.INTENT_PRIORITY, priority);
-            intent.putExtra(Intents.INTENT_ORIGINAL_PRIORITY, priority);
+            if (priority >= 0) {
+                intent.putExtra(Intents.INTENT_PRIORITY, priority);
+                intent.putExtra(Intents.INTENT_ORIGINAL_PRIORITY, priority);
+            }
             intent.putExtra(Intents.INTENT_SENT_TIME, sentTime);
             intent.setAction(PeerService.START_FOREGROUND);
 
@@ -258,8 +260,8 @@ public class PeerService extends Service implements JobService.Observer {
 
         // Tell the job service that a foreground service has started.
         // Note: we can start very quickly, before the Twinlife service is initialized!
-        int priority = intent.getIntExtra(Intents.INTENT_PRIORITY, 0);
-        int originalPriority = intent.getIntExtra(Intents.INTENT_ORIGINAL_PRIORITY, 0);
+        int priority = intent.getIntExtra(Intents.INTENT_PRIORITY, -1);
+        int originalPriority = intent.getIntExtra(Intents.INTENT_ORIGINAL_PRIORITY, -1);
         long sentTime = intent.getLongExtra(Intents.INTENT_SENT_TIME, 0);
 
         if (mExpire != null) {

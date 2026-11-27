@@ -117,10 +117,10 @@ public abstract class TwinmeApplicationImpl extends Application implements Twinm
         mTwinmeContext = new TwinmeContextImpl(this, mTwinmeConfiguration, mJobService, configurationService);
         mJobService.setTwinlifeContext(mTwinmeContext);
 
-        mTwinmeContext.execute(() -> setup.accept(mTwinmeContext));
 
         mTwinlifeServiceConnectionImpl = new TwinlifeServiceConnectionImpl((TwinlifeContextImpl) mTwinmeContext, this, configurationService);
         mTwinlifeServiceConnectionImpl.start();
+        mTwinmeContext.execute(() -> setup.accept(mTwinmeContext));
         return configurationService;
     }
 

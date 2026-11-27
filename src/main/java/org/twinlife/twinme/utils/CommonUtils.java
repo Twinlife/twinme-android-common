@@ -912,6 +912,14 @@ public class CommonUtils {
 
     public static String formatCallTimeInterval(@Nullable Context context, long timestamp) {
 
+        if (DateUtils.isToday(timestamp)) {
+            return formatCallTime(context, timestamp);
+        }
+        return formatCallDate(timestamp) + "\n" + formatCallTime(context, timestamp);
+    }
+
+    public static String formatCallDate(long timestamp) {
+
         Date date = new Date(timestamp);
         Date now = new Date();
 
@@ -920,7 +928,7 @@ public class CommonUtils {
 
         String formatDate = "";
         String dateToString = "";
-        if (isYesterday(timestamp)) {
+        if (DateUtils.isToday(timestamp) || isYesterday(timestamp)) {
             dateToString = DateUtils.getRelativeTimeSpanString(date.getTime(), now.getTime(), DateUtils.DAY_IN_MILLIS).toString();
         } else if (dayAgo < 6 && !DateUtils.isToday(timestamp)) {
             formatDate = "EEEE";
@@ -933,6 +941,11 @@ public class CommonUtils {
             dateToString = simpleDateFormat.format(date);
         }
 
+        return dateToString;
+    }
+
+    public static String formatCallTime(@Nullable Context context, long timestamp) {
+
         String formatTime;
         if (context == null || DateFormat.is24HourFormat(context)) {
             formatTime = "HH:mm";
@@ -941,12 +954,7 @@ public class CommonUtils {
         }
 
         SimpleDateFormat simpleTimeFormat = new SimpleDateFormat(formatTime, Locale.getDefault());
-        String timeToString= simpleTimeFormat.format(date);
-
-        if (dateToString.isEmpty()) {
-            return timeToString;
-        }
-        return dateToString + "\n" + timeToString;
+        return simpleTimeFormat.format(new Date(timestamp));
     }
 
     public static String formatBackupInterval(Context context, long timestamp, boolean isLastBackup) {

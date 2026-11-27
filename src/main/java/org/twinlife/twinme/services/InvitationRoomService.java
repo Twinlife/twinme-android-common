@@ -163,11 +163,10 @@ public class InvitationRoomService extends AbstractTwinmeService {
             Log.d(LOG_TAG, "findContactsByName: name=" + name);
         }
 
-        showProgressIndicator();
         mWork |= FIND_CONTACTS;
         mState &= ~(FIND_CONTACTS | FIND_CONTACTS_DONE);
         mFindName = normalize(name);
-
+        showProgressIndicator();
         startOperation();
     }
 

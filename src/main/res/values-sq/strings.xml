@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Kthehu</string>
-    <string name="application_confirm">Konfirmo</string>
-    <string name="application_later">Më vonë</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Anulo</string>
+    <string name="application_confirm">Konfirmo</string>
+    <string name="application_connected">Lidhje e sigurt e aktivizuar.</string>
+    <string name="application_connection_status_no_network">Nuk ka qasje në Internet.</string>
+    <string name="application_connection_status_no_network_message">Kontrolloni lidhjen e rrjetit.</string>
+    <string name="application_connection_status_no_services">Nuk ka qasje në shërbim.</string>
+    <string name="application_connection_status_no_services_message">Provoni të përdorni një VPN.</string>
+    <string name="application_info">Informacion</string>
+    <string name="application_later">Më vonë</string>
+    <string name="application_network_status_airplane_message">Modaliteti i avionit është aktivizuar.</string>
+    <string name="application_network_status_airplane_resolution">Ju lutemi, çaktivizoni modalitetin e avionit dhe lidheni me një rrjet Wi-Fi ose celular.</string>
+    <string name="application_network_status_connected_resolution">Provoni të lidheni me një rrjet tjetër.</string>
+    <string name="application_network_status_connection_timeout">Nuk mund të vendoset lidhja me Internetin.</string>
+    <string name="application_network_status_no_internet">Nuk ka lidhje me Internetin.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi është i çaktivizuar.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi është i çaktivizuar dhe nuk ka lidhje celulare me Internetin.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Ju lutemi, aktivizoni Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Ju lutemi, aktivizoni Wi-Fi ose aktivizoni një lidhje celulare me Internetin.</string>
+    <string name="application_not_connected">Lidhje e sigurt në progres…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Dështim i veprimit</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Në pritje</string>
+    <string name="show_contact_view_revoked">E fshirë</string>
+
     <string name="deleted_account_view_warning">Paralajmërim‼️</string>
-    <string name="streaming_audio_view_error_message">Ndodhi një gabim. Ju lutemi provoni përsëri.</string>
     <string name="edit_contact_view_message">Ky kontakt nuk do të mund t’ju kontaktojë më.</string>
+    <string name="streaming_audio_view_error_message">Ndodhi një gabim. Ju lutemi provoni përsëri.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Kjo kërkesë ka skaduar. Ju lutemi, kthehuni në faqe dhe filloni nga e para.</string>
+    <string name="authenticator_view_authentication">Autentifikimi</string>
+    <string name="authenticator_view_authentication_application">Autentifikimi përmes aplikacionit</string>
+    <string name="authenticator_view_enter_code_message">Vendoseni kodin e dhënë për ta pranuar kërkesën.</string>
+    <string name="authenticator_view_mini_code_message">Vendoseni këtë Mini-Code në faqe për të krijuar një lidhje me pajisjen tuaj (çiftim), e cila do të përdoret për të autentifikuar lidhjet tuaja të ardhshme me faqen.</string>
+    <string name="authenticator_view_pairing_request">Kërkesë për çiftim</string>
+    <string name="authenticator_view_paired_sites">Faqet e lidhura</string>
+    <string name="authenticator_view_pairing_request_message">%1$s dëshiron të çiftohet me pajisjen tuaj për t\'ju autentifikuar gjatë lidhjeve të ardhshme.</string>
+    <string name="authenticator_view_authenticate_message">%1$s po kërkon që të autentifikoheni. Pranojeni këtë kërkesë vetëm nëse e keni iniciuar ju.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Data e abonimit</string>
+    <string name="subscription_view_date_expiration">Data e skadimit</string>
+    <string name="subscription_view_renewal">Rinovim automatik</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">E jashtme</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Burimi</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Abonimi juaj është caktuar të rinovohet automatikisht përmes një dyqani aplikacionesh të ndryshëm nga ai që lidhet me pajisjen tuaj aktuale.</string>
+    <string name="subscription_view_origin_warning_part_2">Rekomandohet fuqimisht që ta anuloni rinovimin përmes dyqanit origjinal të aplikacioneve para datës së skadimit dhe të abonoheni sërish përmes dyqanit të ri të aplikacioneve.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Rinovim: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Menaxho abonimin tim</string>
+    <string name="in_app_subscription_view_subscription_title">Abonim</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Abonimi aktual</string>
+    <string name="contacts_view_title">Kontaktet</string>
 </resources>

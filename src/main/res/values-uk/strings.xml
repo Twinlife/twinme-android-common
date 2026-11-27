@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Назад</string>
-    <string name="application_confirm">Підтвердьте</string>
-    <string name="application_later">Пізніше</string>
-    <string name="application_ok">ОК</string>
     <string name="application_cancel">Скасувати</string>
+    <string name="application_confirm">Підтвердьте</string>
+    <string name="application_connected">Безпечне з’єднання увімкнено.</string>
+    <string name="application_connection_status_no_network">Немає доступу до Інтернету.</string>
+    <string name="application_connection_status_no_network_message">Перевірте підключення до мережі.</string>
+    <string name="application_connection_status_no_services">Немає доступу до послуги.</string>
+    <string name="application_connection_status_no_services_message">Спробуйте скористатися VPN.</string>
+    <string name="application_info">Інформація</string>
+    <string name="application_later">Пізніше</string>
+    <string name="application_network_status_airplane_message">Активовано режим «В літаку».</string>
+    <string name="application_network_status_airplane_resolution">Вимкніть режим «В літаку» та підключіться до Wi-Fi або мобільної мережі.</string>
+    <string name="application_network_status_connected_resolution">Спробуйте підключитися до іншої мережі.</string>
+    <string name="application_network_status_connection_timeout">Не вдається встановити підключення до Інтернету.</string>
+    <string name="application_network_status_no_internet">Підключення до Інтернету відсутнє.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi відключений.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi відключений, і мобільний Інтернет відсутній.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Увімкніть Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Увімкніть Wi-Fi або активуйте мобільний Інтернет.</string>
+    <string name="application_not_connected">Виконується безпечне з’єднання…</string>
+    <string name="application_ok">ОК</string>
+    <string name="application_operation_failure">Збій операції</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">В процесі</string>
+    <string name="show_contact_view_revoked">Видалено</string>
+
     <string name="deleted_account_view_warning">Увага‼️</string>
-    <string name="streaming_audio_view_error_message">Сталася помилка. Будь ласка спробуйте ще раз.</string>
     <string name="edit_contact_view_message">Цей контакт більше не зможе зв’язатися з вами.</string>
+    <string name="streaming_audio_view_error_message">Сталася помилка. Будь ласка спробуйте ще раз.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Термін дії цього запиту минув. Будь ласка, поверніться на сайт і почніть спочатку.</string>
+    <string name="authenticator_view_authentication">Автентифікація</string>
+    <string name="authenticator_view_authentication_application">Автентифікація через додаток</string>
+    <string name="authenticator_view_enter_code_message">Введіть наданий код, щоб прийняти запит.</string>
+    <string name="authenticator_view_mini_code_message">Введіть цей Mini-Code на сайті, щоб встановити зв’язок із вашим пристроєм (створити пару). Цей зв’язок використовуватиметься для автентифікації під час ваших майбутніх підключень до сайту.</string>
+    <string name="authenticator_view_pairing_request">Запит на створення пари</string>
+    <string name="authenticator_view_paired_sites">Підключені сайти</string>
+    <string name="authenticator_view_pairing_request_message">%1$s хоче створити пару з вашим пристроєм для вашої автентифікації під час майбутніх підключень.</string>
+    <string name="authenticator_view_authenticate_message">%1$s запитує вашу автентифікацію. Приймайте цей запит, лише якщо ви самі його ініціювали.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Дата оформлення підписки</string>
+    <string name="subscription_view_date_expiration">Дата закінчення терміну дії</string>
+    <string name="subscription_view_renewal">Автоматичне поновлення</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Зовнішнє</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Джерело</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Ваша підписка налаштована на автоматичне поновлення через магазин додатків, відмінний від того, що пов’язаний із вашим поточним пристроєм.</string>
+    <string name="subscription_view_origin_warning_part_2">Наполегливо рекомендуємо скасувати поновлення в початковому магазині додатків до дати закінчення терміну дії підписки, а потім оформити нову підписку через інший магазин додатків.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Поновлення: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Керувати моєю підпискою</string>
+    <string name="in_app_subscription_view_subscription_title">Підписка</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Поточна підписка</string>
+    <string name="contacts_view_title">Контакти</string>
 </resources>

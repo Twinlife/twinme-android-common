@@ -30,19 +30,29 @@ public class PushTokenManager {
     private PushTokenManager() {
     }
 
-    public void createToken(@NonNull Context context, @NonNull TwinmeContext.Consumer<String> consumer) {
+    public void createToken(@NonNull Context context, @NonNull PushTokenConsumer consumer) {
         if (DEBUG) {
             Log.d(LOG_TAG, "createToken: context=" + context + " consumer=" + consumer);
         }
 
         if (PlatformSpecificUtils.isGooglePlayServicesAvailable(context)) {
-            FirebasePushTokenManager.INSTANCE.createToken(context, (token) -> {
-                if (token != null) {
+            FirebasePushTokenManager.INSTANCE.createToken(context, (error, token) -> {
+                if (error == PushTokenError.SUCCESS || error.isTransient()) {
+                    // A transient Firebase failure must not switch to Huawei: Firebase is still the provider.
                     mPushProvider = FirebasePushTokenManager.INSTANCE.getPushProvider();
 
-                    consumer.accept(token);
+                    consumer.onPushToken(error, token);
                 } else {
-                    huaweiFallback(context, consumer);
+                    huaweiFallback(context, (huaweiError, huaweiToken) -> {
+                        if (huaweiError == PushTokenError.SUCCESS || huaweiError.isTransient()) {
+                            consumer.onPushToken(huaweiError, huaweiToken);
+                        } else {
+                            // Both providers failed: Play Services are available, report the Firebase failure.
+                            mPushProvider = FirebasePushTokenManager.INSTANCE.getPushProvider();
+
+                            consumer.onPushToken(error, null);
+                        }
+                    });
                 }
             });
         } else {
@@ -50,7 +60,7 @@ public class PushTokenManager {
         }
     }
 
-    private void huaweiFallback(@NonNull Context context, @NonNull TwinmeContext.Consumer<String> consumer) {
+    private void huaweiFallback(@NonNull Context context, @NonNull PushTokenConsumer consumer) {
         if (DEBUG) {
             Log.d(LOG_TAG, "huaweiFallback: context=" + context + " consumer=" + consumer);
         }

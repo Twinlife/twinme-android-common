@@ -1201,6 +1201,8 @@ public class ConversationService extends AbstractTwinmeService {
             if (mFiles != null && !mFiles.isEmpty()) {
                 mCurrentFile = mFiles.remove(0);
                 mState &= ~PUSH_FILE;
+            } else {
+                mFiles = null;
             }
         }
         if (mCurrentFile == null) {

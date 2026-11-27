@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Indietro</string>
-    <string name="application_confirm">Confermare</string>
-    <string name="application_later">Dopo</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Annulla</string>
+    <string name="application_confirm">Confermare</string>
+    <string name="application_connected">Connessione protetta abilitata.</string>
+    <string name="application_connection_status_no_network">Nessun accesso ad internet.</string>
+    <string name="application_connection_status_no_network_message">Controlla la tua connessione di rete.</string>
+    <string name="application_connection_status_no_services">Nessun accesso al servizio.</string>
+    <string name="application_connection_status_no_services_message">Prova a utilizzare una VPN.</string>
+    <string name="application_info">Info</string>
+    <string name="application_later">Dopo</string>
+    <string name="application_network_status_airplane_message">Modalità aereo è attivata.</string>
+    <string name="application_network_status_airplane_resolution">Disattiva la modalità aereo e connettiti a una rete Wi-Fi o mobile.</string>
+    <string name="application_network_status_connected_resolution">Prova a connetterti a un’altra rete.</string>
+    <string name="application_network_status_connection_timeout">Impossibile stabilire la connessione a Internet.</string>
+    <string name="application_network_status_no_internet">Nessuna connessione internet.</string>
+    <string name="application_network_status_wifi_disabled">Il Wi-Fi è disattivato.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Il Wi-Fi è disattivato e non v’è alcuna connessione Internet mobile.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Si prega di attivare il Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Si prega di attivare il Wi-Fi o una connessione Internet mobile.</string>
+    <string name="application_not_connected">Connessione protetta in corso…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Operazione non riuscita</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">In attesa</string>
+    <string name="show_contact_view_revoked">Eliminato</string>
+
     <string name="deleted_account_view_warning">Attenzione‼️</string>
-    <string name="streaming_audio_view_error_message">Si è verificato un errore. Per favore riprova.</string>
     <string name="edit_contact_view_message">Questo contatto non potrà più contattarti.</string>
+    <string name="streaming_audio_view_error_message">Si è verificato un errore. Per favore riprova.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Questa richiesta è scaduta. Torna al sito e ricomincia da capo.</string>
+    <string name="authenticator_view_authentication">Autenticazione</string>
+    <string name="authenticator_view_authentication_application">Autenticazione tramite l\'applicazione</string>
+    <string name="authenticator_view_enter_code_message">Inserisci il codice fornito per accettare la richiesta.</string>
+    <string name="authenticator_view_mini_code_message">Inserisci questo Mini-Code sul sito per creare un collegamento con il tuo dispositivo (associazione); tale collegamento verrà utilizzato per autenticare le tue future connessioni al sito.</string>
+    <string name="authenticator_view_pairing_request">Richiesta di associazione</string>
+    <string name="authenticator_view_paired_sites">Siti associati</string>
+    <string name="authenticator_view_pairing_request_message">%1$s desidera associarsi al tuo dispositivo per autenticarti durante le connessioni future.</string>
+    <string name="authenticator_view_authenticate_message">%1$s ti richiede l\'autenticazione. Accetta questa richiesta solo se sei stato tu ad avviarla.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Data di abbonamento</string>
+    <string name="subscription_view_date_expiration">Data di scadenza</string>
+    <string name="subscription_view_renewal">Rinnovo automatico</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Esterno</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Origine</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Il tuo abbonamento è impostato per rinnovarsi automaticamente tramite uno store di app diverso da quello associato al dispositivo che stai utilizzando attualmente.</string>
+    <string name="subscription_view_origin_warning_part_2">Ti consigliamo vivamente di annullare il rinnovo tramite lo store di app originale prima della data di scadenza e di sottoscrivere nuovamente l\'abbonamento attraverso il nuovo store di app.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Rinnovo : %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Gestisci il mio abbonamento</string>
+    <string name="in_app_subscription_view_subscription_title">Sottoscrizione</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Abbonamento attuale</string>
+    <string name="contacts_view_title">Contatti</string>
 </resources>

@@ -26,7 +26,7 @@
     <color name="font_default_color">#2c2c2c</color>
     <color name="light_background">#80ffffff</color>
     <color name="black90PercentAlpha">#E6000000</color>
-    <color name="background_light_grey_color">#f9f9f9</color>
+    <color name="background_light_grey_color">#f1f1f1</color>
     <color name="background_grey_color">#efefef</color>
     <color name="background_color_white_opacity_85">#d9ffffff</color>
     <color name="background_color_white_opacity_36">#5cffffff</color>
@@ -50,6 +50,7 @@
     <color name="edit_text_color">#2c2c2c</color>
     <color name="splashscreen_logo_color">#303030</color>
     <color name="popup_background_color">#ffffff</color>
+    <color name="add_container_background_color">#f1f1f1</color>
     <color name="migration_background_color">#f3f3f3</color>
     <color name="grey_item_color">#f3f3f3</color>
     <color name="time_color">#666e6e6e</color>

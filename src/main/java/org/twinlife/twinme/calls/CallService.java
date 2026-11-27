@@ -206,6 +206,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
     public static final String PARAM_CALL_MODE = "callMode";
     public static final String PARAM_GROUP_CALL = "groupCall";
     public static final String PARAM_TRANSFER = "transfer";
+    public static final String PARAM_TRANSFER_TAKE_CALL = "transferTakeCall";
     public static final String PARAM_CALL_QUALITY = "callQuality";
     public static final String PARAM_STREAMING_PATH = "streamingPath";
     public static final String PARAM_STREAMING_INFO = "streamingInfo";
@@ -497,7 +498,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
                 callConnection.setInvited(true);
                 call.checkOperation(CallOperation.CREATE_INCOMING_PEER_CONNECTION_DONE);
 
-                synchronized (this) {
+                synchronized (CallService.this) {
                     mPeers.put(peerConnectionId, callConnection);
                 }
 
@@ -559,6 +560,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
         }
     }
 
+    @Nullable
     static private volatile CallService sCurrent = null;
     static private volatile StartNotification sNotificationInfo = null;
     static private final Object sLock = new Object();
@@ -730,7 +732,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
         }
 
         final CallStatus callStatus;
-        if (offer.videoBell || offer.video) {
+        if (offer.video) {
             callStatus = CallStatus.INCOMING_VIDEO_CALL;
         } else {
             callStatus = CallStatus.INCOMING_CALL;
@@ -762,6 +764,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
         intent.putExtra(PARAM_CONTACT_ID, contact.getId());
         intent.putExtra(PARAM_GROUP_CALL, offer.group);
         intent.putExtra(PARAM_TRANSFER, offer.transfer);
+        intent.putExtra(PARAM_TRANSFER_TAKE_CALL, offer.transferTakeCall);
         intent.setAction(ACTION_INCOMING_CALL);
 
         if (contact.getType() == Originator.Type.GROUP_MEMBER) {
@@ -1008,7 +1011,8 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
             Log.d(LOG_TAG, "isLocationStartShared");
         }
 
-        return sCurrent != null && sCurrent.mLocationManager.isLocationShared();
+        final CallService current = sCurrent;
+        return current != null && current.mLocationManager.isLocationShared();
     }
 
     public static void initShareLocation(Context context) {
@@ -1017,8 +1021,9 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
         }
 
         final CallService current = sCurrent;
-
-        current.mLocationManager.initShareLocation(context);
+        if (current != null) {
+            current.mLocationManager.initShareLocation(context);
+        }
     }
 
     public static void startShareLocation(double mapLatitudeDelta, double mapLongitudeDelta) {
@@ -1027,11 +1032,13 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
         }
 
         final CallService current = sCurrent;
+        if (current != null) {
 
-        current.mLocationManager.startShareLocation(mapLatitudeDelta, mapLongitudeDelta);
+            current.mLocationManager.startShareLocation(mapLatitudeDelta, mapLongitudeDelta);
 
-        if (current.mLocationManager.getUserLocation() != null) {
-            current.sendGeolocation();
+            if (current.mLocationManager.getUserLocation() != null) {
+                current.sendGeolocation();
+            }
         }
     }
 
@@ -1451,6 +1458,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
         final UUID peerConnectionId = (UUID) intent.getSerializableExtra(CallService.PARAM_PEER_CONNECTION_ID);
         final CallStatus callStatus = (CallStatus) intent.getSerializableExtra(PARAM_CALL_MODE);
         final boolean transfer = intent.getBooleanExtra(PARAM_TRANSFER, false);
+        final boolean transferTakeCall = intent.getBooleanExtra(PARAM_TRANSFER_TAKE_CALL, false);
 
         Originator originator;
         Bitmap avatar;
@@ -1503,6 +1511,14 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
         CallState call = mActiveCall;
         CallState holdCall = mHoldCall;
 
+        if (transfer && transferTakeCall && (call == null || call.getStatus() == CallStatus.TERMINATED)) {
+            // The browser wants to take over our active call, but we have none: reject the transfer.
+            mPeerConnectionService.terminatePeerConnection(peerConnectionId, TerminateReason.DECLINE);
+            // Started with startForegroundService(): we must still go foreground (placeholder notification, then stop).
+            startNotification();
+            return;
+        }
+
         if (call != null && call.getStatus() != CallStatus.TERMINATED) {
             if (handleIncomingCallDuringActiveCall(call, peerConnectionId, originatorId, groupId, callStatus, transfer)) {
                 // The caller will be added to the current call.
@@ -1516,6 +1532,8 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
                 }
                 // We're already in a double call, reject the new one.
                 mPeerConnectionService.terminatePeerConnection(peerConnectionId, TerminateReason.BUSY);
+                startNotification();
+                return;
             }
         }
 
@@ -1559,10 +1577,6 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
 
         // Must be called from the main UI thread and audio must be setup before ringing
         // (the video will be setup only if we accept the call).
-        if (callStatus == CallStatus.INCOMING_VIDEO_BELL) {
-            setupVideo(callConnection.getMainParticipant());
-        }
-
         // Setup the audio from the main thread but after having processed the service
         // because this could be slow and we should not block for too long.
         uiThreadHandler.post(this::setupAudio);
@@ -1791,7 +1805,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
                 if (listErrorCode == ErrorCode.SUCCESS && members != null) {
                     startGroupCall(group, members, askCallStatus);
                 } else {
-                    onError(null, ConnectionOperation.GET_CONTACT, errorCode, null);
+                    onError(null, ConnectionOperation.GET_CONTACT, listErrorCode, null);
                 }
             });
         });
@@ -2031,29 +2045,20 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
         // Must be called from the main UI thread.  The audio was setup by onActionIncomingCall().
         setupVideo(callConnection.getMainParticipant());
 
-        if (mode == CallStatus.INCOMING_VIDEO_BELL) {
-            //Activate audio and video
-            call.setAudioVideoState(CallStatus.ACCEPTED_INCOMING_VIDEO_CALL);
+        stopRingtone();
 
-            callConnection.initSources(getEGLContext(), CallStatus.ACCEPTED_INCOMING_CALL);
-            onChangeConnectionState(callConnection, callConnection.getConnectionState());
-        } else {
+        callConnection.setTimer(mExecutor, this::callTimeout, CONNECT_TIMEOUT, mode.toAccepted());
 
-            stopRingtone();
+        NotificationManagerCompat.from(mTwinmeApplication).cancel(CALL_SERVICE_INCOMING_NOTIFICATION_ID);
 
-            callConnection.setTimer(mExecutor, this::callTimeout, CONNECT_TIMEOUT, mode.toAccepted());
-
-            NotificationManagerCompat.from(mTwinmeApplication).cancel(CALL_SERVICE_INCOMING_NOTIFICATION_ID);
-
-            Originator originator = callConnection.getOriginator();
-            if (originator != null) {
-                mServiceNotification = mNotificationCenter.createCallNotification(callConnection.getStatus(), originator, call.getId(), call.isAudioSourceOn());
-                mCallNotifications.put(call.getId(), mServiceNotification);
-                startNotification();
-            }
-
-            onOperation(callConnection);
+        Originator originator = callConnection.getOriginator();
+        if (originator != null) {
+            mServiceNotification = mNotificationCenter.createCallNotification(callConnection.getStatus(), originator, call.getId(), call.isAudioSourceOn());
+            mCallNotifications.put(call.getId(), mServiceNotification);
+            startNotification();
         }
+
+        onOperation(callConnection);
 
         if (call == mHoldCall) {
             switchCall();
@@ -2536,7 +2541,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
         // participants to join, because we are owner of the conference twincode, we also give it
         // as our member twincode.
         if (call.isDoneOperation(CallOperation.WAIT_CONFERENCE)) {
-            if (call.checkOperation(CallOperation.JOIN_CONFERENCE)) {
+            if (originator != null && call.checkOperation(CallOperation.JOIN_CONFERENCE)) {
                 long requestId = newOperation(call, CallOperation.JOIN_CONFERENCE);
                 mTwinmeContext.getPeerCallService().joinMeeting(requestId, originator.getTwincodeOutboundId(), originator.getTwincodeOutboundId(), 5*60*1000);
                 return;
@@ -2570,12 +2575,10 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
 
             if (twincodeOutbound != null && callConnection.checkOperation(ConnectionOperation.CREATE_OUTGOING_PEER_CONNECTION)) {
 
-                boolean videoBell = mode == CallStatus.OUTGOING_VIDEO_BELL;
-
                 TwincodeOutbound peerTwincode = originator.getPeerTwincodeOutbound();
                 UUID resourceId = twincodeOutbound.getId();
                 String peerId = mTwinmeContext.getTwincodeOutboundService().getPeerId(peerTwincodeOutboundId, resourceId);
-                Offer offer = new Offer(true, video, videoBell, true);
+                Offer offer = new Offer(true, video, true);
                 offer.group = call.isGroupCall();
                 OfferToReceive offerToReceive = new OfferToReceive(true, video, true);
 
@@ -2586,9 +2589,6 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
                 PushNotificationContent notificationContent;
                 if (!video) {
                     notificationContent = new PushNotificationContent(PushNotificationPriority.HIGH, PushNotificationOperation.AUDIO_CALL);
-
-                } else if (videoBell) {
-                    notificationContent = new PushNotificationContent(PushNotificationPriority.HIGH, PushNotificationOperation.VIDEO_BELL);
 
                 } else {
                     notificationContent = new PushNotificationContent(PushNotificationPriority.HIGH, PushNotificationOperation.VIDEO_CALL);
@@ -2605,7 +2605,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
             final UUID peerConnectionId = callConnection.getPeerConnectionId();
             Offer offer = mPeerConnectionService.getPeerOffer(peerConnectionId);
             if (offer == null) {
-                offer = new Offer(call.isAudioSourceOn(), video, false, true);
+                offer = new Offer(call.isAudioSourceOn(), video, true);
             } else {
                 if (Boolean.TRUE.equals(callConnection.isTransfer())) {
                     if (call.getTransferDirection() == TO_BROWSER) {
@@ -2825,7 +2825,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
                 uiThreadHandler.post(() -> setupVideo(callConnection.getMainParticipant()));
             }
 
-            Offer offer = new Offer(callState.isAudioSourceOn(), callState.isVideoSourceOn(), false, true);
+            Offer offer = new Offer(callState.isAudioSourceOn(), callState.isVideoSourceOn(), true);
             offer.group = true;
             OfferToReceive offerToReceive = new OfferToReceive(true, video, true);
 
@@ -3294,7 +3294,7 @@ public class CallService extends Service implements PeerConnectionService.PeerCo
                 // We use CallState's originator because we know these connections come from the same group click-to-call link,
                 // and we know it can't be null at this stage.
                 setOriginator(connection, originator);
-                onOperation(callConnection);
+                onOperation(connection);
             }
         }
     }

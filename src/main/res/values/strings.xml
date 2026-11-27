@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Back</string>
-    <string name="application_confirm">Confirm</string>
-    <string name="application_later">Later</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Cancel</string>
+    <string name="application_confirm">Confirm</string>
+    <string name="application_connected">Secure connection enabled.</string>
+    <string name="application_connection_status_no_network">No Internet access.</string>
+    <string name="application_connection_status_no_network_message">Check your network connection.</string>
+    <string name="application_connection_status_no_services">No access to the service.</string>
+    <string name="application_connection_status_no_services_message">Try using a VPN.</string>
+    <string name="application_info">Info</string>
+    <string name="application_later">Later</string>
+    <string name="application_network_status_airplane_message">Airplane mode is activated.</string>
+    <string name="application_network_status_airplane_resolution">Please, disable Airplane mode and connect to a Wi-Fi or mobile network.</string>
+    <string name="application_network_status_connected_resolution">Try to connect to another network.</string>
+    <string name="application_network_status_connection_timeout">Cannot establish the Internet connection.</string>
+    <string name="application_network_status_no_internet">No Internet connection.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi is disabled.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi is disabled and there is no mobile Internet connection.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Please, turn on Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Please, turn on Wi-Fi or activate a mobile Internet connection.</string>
+    <string name="application_not_connected">Secure connection in progress…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Operation failure</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Pending</string>
+    <string name="show_contact_view_revoked">Deleted</string>
+
     <string name="deleted_account_view_warning">Warning‼️</string>
-    <string name="streaming_audio_view_error_message">An error has occurred. Please try again.</string>
     <string name="edit_contact_view_message">This contact will no longer be able to reach you.</string>
+    <string name="streaming_audio_view_error_message">An error has occurred. Please try again.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">This request has expired. Please return to the site to start over.</string>
+    <string name="authenticator_view_authentication">Authentication</string>
+    <string name="authenticator_view_authentication_application">Authentication via the application</string>
+    <string name="authenticator_view_enter_code_message">Enter the provided code to accept the request.</string>
+    <string name="authenticator_view_mini_code_message">Enter this Mini-Code on the site to create a relationship with your device (pairing), which will be used to authenticate your future connections to the site.</string>
+    <string name="authenticator_view_pairing_request">Pairing request</string>
+    <string name="authenticator_view_paired_sites">Paired sites</string>
+    <string name="authenticator_view_pairing_request_message">%1$s would like to pair with your device to authenticate you during future connections.</string>
+    <string name="authenticator_view_authenticate_message">%1$s is asking you to authenticate. Only accept this request if you initiated it.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Subscription date</string>
+    <string name="subscription_view_date_expiration">Expiration date</string>
+    <string name="subscription_view_renewal">Automatic renewal</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">External</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Source</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Your subscription is set to renew automatically via an app store different from the one associated with your current device.</string>
+    <string name="subscription_view_origin_warning_part_2">It is strongly recommended that you cancel the renewal through the original app store before the expiration date, and resubscribe via the new app store.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Renewal : %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Manage my subscription</string>
+    <string name="in_app_subscription_view_subscription_title">Subscription</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Current subscription</string>
+    <string name="contacts_view_title">Contacts</string>
 </resources>

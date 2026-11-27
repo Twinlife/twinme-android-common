@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022-2024 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.twinlife.twinlife.AccountService;
+import org.twinlife.twinlife.AccountService.Subscription;
 import org.twinlife.twinlife.ErrorCode;
 import org.twinlife.twinme.TwinmeApplication;
 import org.twinlife.twinme.TwinmeContext;
@@ -58,18 +59,6 @@ public class InAppSubscriptionService extends AbstractTwinmeService {
         }
     }
 
-    private class InAppSubscriptionAccountServiceObserver extends AccountService.DefaultServiceObserver {
-
-        @Override
-        public void onSubscribeUpdate(long requestId, @NonNull ErrorCode errorCode) {
-            if (DEBUG) {
-                Log.d(LOG_TAG, "InAppSubscriptionAccountServiceObserver.onSubscribeUpdate: requestId=" + requestId + " errorCode=" + errorCode);
-            }
-
-            InAppSubscriptionService.this.onSubscribeUpdate(errorCode);
-        }
-    }
-
     @Nullable
     private Observer mObserver;
     private int mState = 0;
@@ -79,8 +68,6 @@ public class InAppSubscriptionService extends AbstractTwinmeService {
     private String mPurchaseOrderId;
     private AccountService.MerchantIdentification mMerchantIdentification;
 
-    private final InAppSubscriptionAccountServiceObserver mInAppSubscriptionAccountServiceObserver;
-
     public InAppSubscriptionService(@NonNull TwinmeActivity activity, @NonNull TwinmeContext twinmeContext, @NonNull InAppSubscriptionService.Observer observer) {
         super(LOG_TAG, activity, twinmeContext, observer);
         if (DEBUG) {
@@ -89,31 +76,18 @@ public class InAppSubscriptionService extends AbstractTwinmeService {
 
         mObserver = observer;
 
-        mInAppSubscriptionAccountServiceObserver = new InAppSubscriptionAccountServiceObserver();
         mTwinmeContextObserver = new TwinmeContextObserver();
         mTwinmeContext.setObserver(mTwinmeContextObserver);
         showProgressIndicator();
     }
 
     @Override
-    protected void onTwinlifeReady() {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "onTwinlifeReady");
-        }
-
-        super.onTwinlifeReady();
-
-        mTwinmeContext.getAccountService().addServiceObserver(mInAppSubscriptionAccountServiceObserver);
-    }
-
     protected void onTwinlifeOnline() {
         if (DEBUG) {
             Log.d(LOG_TAG, "onTwinlifeOnline");
         }
 
         if (mRestarted) {
-            mRestarted = false;
-
             if ((mState & SUBSCRIBE_FEATURE) != 0 && (mState & SUBSCRIBE_FEATURE_DONE) == 0) {
                 mState &= ~SUBSCRIBE_FEATURE;
             }
@@ -121,15 +95,13 @@ public class InAppSubscriptionService extends AbstractTwinmeService {
                 mState &= ~CANCEL_FEATURE;
             }
         }
+        super.onTwinlifeOnline();
     }
 
+    @Override
     public void dispose() {
         if (DEBUG) {
             Log.d(LOG_TAG, "dispose");
-        }
-
-        if (mTwinmeContext.hasTwinlife()) {
-            mTwinmeContext.getAccountService().removeServiceObserver(mInAppSubscriptionAccountServiceObserver);
         }
 
         mObserver = null;
@@ -196,8 +168,7 @@ public class InAppSubscriptionService extends AbstractTwinmeService {
             if ((mState & SUBSCRIBE_FEATURE) == 0) {
                 mState |= SUBSCRIBE_FEATURE;
 
-                long requestId = newOperation(SUBSCRIBE_FEATURE);
-                mTwinmeContext.getAccountService().subscribeFeature(requestId, mMerchantIdentification, mProductId, mPurchaseToken, mPurchaseOrderId);
+                mTwinmeContext.getAccountService().subscribeFeature(mMerchantIdentification, mProductId, mPurchaseToken, mPurchaseOrderId, this::onSubscribeFeature);
                 return;
             }
             if ((mState & SUBSCRIBE_FEATURE_DONE) == 0) {
@@ -209,8 +180,7 @@ public class InAppSubscriptionService extends AbstractTwinmeService {
             if ((mState & CANCEL_FEATURE) == 0) {
                 mState |= CANCEL_FEATURE;
 
-                long requestId = newOperation(CANCEL_FEATURE);
-                mTwinmeContext.getAccountService().cancelFeature(requestId, AccountService.MerchantIdentification.MERCHANT_EXTERNAL, mPurchaseToken, "");
+                mTwinmeContext.getAccountService().cancelFeature(AccountService.MerchantIdentification.MERCHANT_EXTERNAL, mPurchaseToken, "", this::onCancelFeature);
                 return;
             }
             if ((mState & CANCEL_FEATURE_DONE) == 0) {
@@ -241,7 +211,7 @@ public class InAppSubscriptionService extends AbstractTwinmeService {
         onOperation();
     }
 
-    private void onSubscribeUpdate(@NonNull ErrorCode errorCode) {
+    private void onSubscribeFeature(@NonNull ErrorCode errorCode, @Nullable Subscription subscription) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onSubscribeFeature: errorCode=" + errorCode);
         }
@@ -263,6 +233,31 @@ public class InAppSubscriptionService extends AbstractTwinmeService {
                     } else {
                         mObserver.onSubscribeCancel();
                     }
+                } else {
+                    mObserver.onSubscribeFailed(errorCode);
+                }
+            }
+        });
+        onOperation();
+    }
+
+    private void onCancelFeature(@NonNull ErrorCode errorCode, @Nullable Subscription subscription) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onCancelFeature: errorCode=" + errorCode + " subscription=" + subscription);
+        }
+
+        // When we are offline or failed to send the request, we must retry.
+        if (errorCode == ErrorCode.TWINLIFE_OFFLINE) {
+            mRestarted = true;
+            return;
+        }
+
+        mState |= CANCEL_FEATURE_DONE;
+
+        runOnUiThread(() -> {
+            if (mObserver != null) {
+                if (errorCode == ErrorCode.SUCCESS) {
+                    mObserver.onSubscribeCancel();
                 } else {
                     mObserver.onSubscribeFailed(errorCode);
                 }

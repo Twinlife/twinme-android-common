@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.twinlife.twinlife.AccountService;
+import org.twinlife.twinlife.AccountService.Subscription;
 import org.twinlife.twinlife.ErrorCode;
 import org.twinlife.twinlife.ImageId;
 import org.twinlife.twinlife.ImageService;
@@ -51,23 +52,6 @@ public class InvitationSubscriptionService extends AbstractTwinmeService {
         void onSubscribeFailed(@NonNull ErrorCode errorCode);
     }
 
-    private class InvitationSubscriptionAccountServiceObserver extends AccountService.DefaultServiceObserver {
-
-        @Override
-        public void onSubscribeUpdate(long requestId, @NonNull ErrorCode errorCode) {
-            if (DEBUG) {
-                Log.d(LOG_TAG, "InvitationSubscriptionServiceObserver.onSubscribeUpdate: requestId=" + requestId + " errorCode=" + errorCode);
-            }
-
-            if (getOperation(requestId) == null) {
-
-                return;
-            }
-
-            InvitationSubscriptionService.this.onSubscribeUpdate(errorCode);
-        }
-    }
-
     @Nullable
     private Observer mObserver;
     private int mState = 0;
@@ -84,8 +68,6 @@ public class InvitationSubscriptionService extends AbstractTwinmeService {
     @NonNull
     private final Uri mUri;
 
-    private final InvitationSubscriptionAccountServiceObserver mInvitationSubscriptionAccountServiceObserver;
-
     public InvitationSubscriptionService(@NonNull TwinmeActivity activity, @NonNull TwinmeContext twinmeContext,
                                          @NonNull Uri uri, @NonNull InvitationSubscriptionService.Observer observer) {
         super(LOG_TAG, activity, twinmeContext, observer);
@@ -95,20 +77,8 @@ public class InvitationSubscriptionService extends AbstractTwinmeService {
 
         mObserver = observer;
         mUri = uri;
-        mInvitationSubscriptionAccountServiceObserver = new InvitationSubscriptionAccountServiceObserver();
         mTwinmeContextObserver = new TwinmeContextObserver();
         mTwinmeContext.setObserver(mTwinmeContextObserver);
-    }
-
-    @Override
-    protected void onTwinlifeReady() {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "onTwinlifeReady");
-        }
-
-        super.onTwinlifeReady();
-
-        mTwinmeContext.getAccountService().addServiceObserver(mInvitationSubscriptionAccountServiceObserver);
     }
 
     protected void onTwinlifeOnline() {
@@ -146,10 +116,6 @@ public class InvitationSubscriptionService extends AbstractTwinmeService {
             // - IFF the twincode is referenced, it is not and must not be evicted!
             if (mTwincodeOutbound != null) {
                 mTwinmeContext.getTwincodeOutboundService().evictTwincodeOutbound(mTwincodeOutbound);
-            }
-
-            if (mTwinmeContext.hasTwinlife()) {
-                mTwinmeContext.getAccountService().removeServiceObserver(mInvitationSubscriptionAccountServiceObserver);
             }
         }
 
@@ -253,7 +219,7 @@ public class InvitationSubscriptionService extends AbstractTwinmeService {
                 mState |= SUBSCRIBE_FEATURE;
 
                 long requestId = newOperation(SUBSCRIBE_FEATURE);
-                mTwinmeContext.getAccountService().subscribeFeature(requestId, AccountService.MerchantIdentification.MERCHANT_EXTERNAL, mTwincodeId, mActivationCode, mProfileTwincodeOutboundId);
+                mTwinmeContext.getAccountService().subscribeFeature(AccountService.MerchantIdentification.MERCHANT_EXTERNAL, mTwincodeId, mActivationCode, mProfileTwincodeOutboundId, this::onSubscribeUpdate);
                 return;
             }
             if ((mState & SUBSCRIBE_FEATURE_DONE) == 0) {
@@ -280,7 +246,7 @@ public class InvitationSubscriptionService extends AbstractTwinmeService {
         onOperation();
     }
 
-    private void onSubscribeUpdate(@NonNull ErrorCode errorCode) {
+    private void onSubscribeUpdate(@NonNull ErrorCode errorCode, @Nullable Subscription subscription) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onSubscribeUpdate: " + errorCode);
         }

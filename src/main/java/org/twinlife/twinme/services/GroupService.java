@@ -30,8 +30,6 @@ import org.twinlife.twinlife.ImageId;
 import org.twinlife.twinlife.ImageService;
 import org.twinlife.twinlife.Permission;
 import org.twinlife.twinlife.RepositoryObject;
-import org.twinlife.twinlife.RosterId;
-import org.twinlife.twinlife.TwincodeOutbound;
 import org.twinlife.twinlife.util.EventMonitor;
 import org.twinlife.twinlife.util.Utils;
 import org.twinlife.twinme.TwinmeContext;
@@ -283,6 +281,7 @@ public class GroupService extends AbstractTwinmeService {
     private ConversationService mConversationService;
     private int mState = 0;
     private int mWork = 0;
+    @Nullable
     private String mGroupName;
     @Nullable
     private String mGroupDescription;
@@ -397,7 +396,7 @@ public class GroupService extends AbstractTwinmeService {
      * @param members     the list of members to invite.
      * @param joinPermissions the default join permission for members.
      */
-    public void createGroup(String name, @Nullable String description, Bitmap avatar, File avatarFile, List<Contact> members,
+    public void createGroup(@NonNull String name, @Nullable String description, @NonNull Bitmap avatar, @NonNull File avatarFile, @NonNull List<Contact> members,
                             @NonNull Permission joinPermissions) {
         if (DEBUG) {
             Log.d(LOG_TAG, "createGroup: name=" + name + " avatarFile=" + avatarFile);
@@ -435,22 +434,26 @@ public class GroupService extends AbstractTwinmeService {
 
     public void updateGroup(@NonNull String groupName, @Nullable String groupDescription) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "updateGroup: groupName=" + groupName);
+            Log.d(LOG_TAG, "updateGroup: groupName=" + groupName + " groupDescription=" + groupDescription);
         }
 
-        updateGroup(groupName, groupDescription, null, null, null);
+        mAvatar = null;
+        mAvatarFile = null;
+        mGroupName = groupName;
+        mGroupDescription = groupDescription;
+        mWork |= UPDATE_GROUP;
+        mState &= ~(UPDATE_GROUP | UPDATE_GROUP_DONE);
+        showProgressIndicator();
+        startOperation();
     }
 
-    public void updateGroup(@NonNull String groupName, @Nullable String groupDescription, @Nullable Bitmap groupAvatar, @Nullable File groupAvatarFile,
-                            @Nullable Capabilities groupCapabilities) {
+    public void updateGroup(@Nullable Capabilities groupCapabilities) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "updateGroup: groupName=" + groupName + " groupAvatarFile=" + groupAvatarFile);
+            Log.d(LOG_TAG, "updateGroup: groupCapabilities=" + groupCapabilities);
         }
 
-        mGroupName = groupName;
-        mAvatar = groupAvatar;
-        mAvatarFile = groupAvatarFile;
-        mGroupDescription = groupDescription;
+        mAvatar = null;
+        mAvatarFile = null;
         mGroupCapabilities = groupCapabilities;
         mWork |= UPDATE_GROUP;
         mState &= ~(UPDATE_GROUP | UPDATE_GROUP_DONE);
@@ -498,11 +501,10 @@ public class GroupService extends AbstractTwinmeService {
             Log.d(LOG_TAG, "createInvitation: member=" + member);
         }
 
-        showProgressIndicator();
         mGroupMemberInviteAsContact = member;
         mWork |= CREATE_INVITATION;
         mState &= ~(CREATE_INVITATION | CREATE_INVITATION_DONE);
-
+        showProgressIndicator();
         startOperation();
     }
 
@@ -573,11 +575,10 @@ public class GroupService extends AbstractTwinmeService {
             Log.d(LOG_TAG, "findContactsByName: name=" + name);
         }
 
-        showProgressIndicator();
         mWork |= FIND_CONTACTS;
         mState &= ~(FIND_CONTACTS | FIND_CONTACTS_DONE);
         mFindName = normalize(name);
-
+        showProgressIndicator();
         startOperation();
     }
 
@@ -998,7 +999,7 @@ public class GroupService extends AbstractTwinmeService {
         }
 
         // We must create a group and we have not done it yet.
-        if ((mWork & CREATE_GROUP) != 0) {
+        if ((mWork & CREATE_GROUP) != 0 && mGroupName != null && mMemberPermissions != null) {
             if ((mState & CREATE_GROUP) == 0) {
                 mState |= CREATE_GROUP;
                 long requestId = newOperation(CREATE_GROUP);
@@ -1029,6 +1030,14 @@ public class GroupService extends AbstractTwinmeService {
                         UUID cid = conversation.getId();
                         long requestId = newOperation(INVITE_GROUP_MEMBER);
                         EventMonitor.event("Invite " + Utils.toLog(cid) + " in " + Utils.toLog(mGroup.getGroupTwincodeOutboundId()));
+                        // Get the name from the group twincode.
+                        if (mGroupName == null) {
+                            mGroupName = mGroup.getGroupName();
+                        }
+                        // Fallback to the object.
+                        if (mGroupName == null) {
+                            mGroupName = mGroup.getName();
+                        }
                         ErrorCode result = mConversationService.inviteGroup(requestId, conversation, mGroup, mGroupName);
                         if (result != ErrorCode.SUCCESS) {
                             finishOperation(requestId);
@@ -1075,6 +1084,12 @@ public class GroupService extends AbstractTwinmeService {
             if ((mState & UPDATE_GROUP) == 0) {
                 mState |= UPDATE_GROUP;
                 long requestId = newOperation(UPDATE_GROUP);
+                if (mGroupName == null) {
+                    mGroupName = mGroup.getName();
+                }
+                if (mGroupDescription == null) {
+                    mGroupDescription = mGroup.getDescription();
+                }
                 mTwinmeContext.updateGroup(requestId, mGroup, mGroupName, mGroupDescription, mAvatar, mAvatarFile, mGroupCapabilities);
                 return;
             }

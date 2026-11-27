@@ -35,7 +35,6 @@ import org.twinlife.twinlife.util.BinaryPacketIQ;
 import org.twinlife.twinlife.util.Version;
 import org.twinlife.twinme.TwinmeContext;
 import org.twinlife.twinme.android.BuildConfig;
-import org.twinlife.twinme.audio.AudioDevice;
 import org.twinlife.twinme.calls.keycheck.KeyCheckInitiateIQ;
 import org.twinlife.twinme.calls.keycheck.OnKeyCheckInitiateIQ;
 import org.twinlife.twinme.calls.keycheck.TerminateKeyCheckIQ;
@@ -63,11 +62,8 @@ import org.webrtc.VideoTrack;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -704,7 +700,7 @@ public final class CallConnection extends ConversationHandler {
             Log.d(LOG_TAG, "setAudioDirection: direction=" + direction);
         }
 
-        if (mPeerConnectionId != null) {
+        if (mPeerConnectionId != null && isDoneOperation(ConnectionOperation.CREATED_PEER_CONNECTION)) {
             mPeerConnectionService.setAudioDirection(mPeerConnectionId, direction);
         }
     }
@@ -714,7 +710,7 @@ public final class CallConnection extends ConversationHandler {
             Log.d(LOG_TAG, "setVideoDirection: direction=" + direction);
         }
 
-        if (mPeerConnectionId != null) {
+        if (mPeerConnectionId != null && isDoneOperation(ConnectionOperation.CREATED_PEER_CONNECTION)) {
             mPeerConnectionService.setVideoDirection(mPeerConnectionId, direction);
         }
     }

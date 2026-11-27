@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Назад</string>
-    <string name="application_confirm">Потвърди</string>
-    <string name="application_later">По-късно</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Отказ</string>
+    <string name="application_confirm">Потвърди</string>
+    <string name="application_connected">Сигурната връзка е активирана.</string>
+    <string name="application_connection_status_no_network">Няма интернет достъп.</string>
+    <string name="application_connection_status_no_network_message">Проверете вашата мрежова връзка.</string>
+    <string name="application_connection_status_no_services">Няма достъп до услугата.</string>
+    <string name="application_connection_status_no_services_message">Опитайте да използвате VPN.</string>
+    <string name="application_info">Информация</string>
+    <string name="application_later">По-късно</string>
+    <string name="application_network_status_airplane_message">Режим „Самолет“ е активиран.</string>
+    <string name="application_network_status_airplane_resolution">Моля, изключете режима „Самолет“ и се свържете към Wi‑Fi или мобилна мрежа.</string>
+    <string name="application_network_status_connected_resolution">Опитайте да се свържете към друга мрежа.</string>
+    <string name="application_network_status_connection_timeout">Неуспешно установяване на интернет връзката.</string>
+    <string name="application_network_status_no_internet">Няма интернет връзка.</string>
+    <string name="application_network_status_wifi_disabled">Wi‑Fi е изключен.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi‑Fi е изключен и няма мобилна интернет връзка.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Моля, включете Wi‑Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Моля, включете Wi‑Fi или активирайте мобилен интернет.</string>
+    <string name="application_not_connected">Сигурната връзка се установява…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Неуспешна операция</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">В изчакване</string>
+    <string name="show_contact_view_revoked">Изтрита</string>
+
     <string name="deleted_account_view_warning">Внимание‼️</string>
-    <string name="streaming_audio_view_error_message">Възникна грешка. Моля, опитайте отново.</string>
     <string name="edit_contact_view_message">Този контакт вече няма да може да ви достигне.</string>
+    <string name="streaming_audio_view_error_message">Възникна грешка. Моля, опитайте отново.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Тази заявка е с изтекъл срок. Моля, върнете се в сайта и започнете отначало.</string>
+    <string name="authenticator_view_authentication">Удостоверяване</string>
+    <string name="authenticator_view_authentication_application">Удостоверяване чрез приложението</string>
+    <string name="authenticator_view_enter_code_message">Въведете предоставения код, за да приемете заявката.</string>
+    <string name="authenticator_view_mini_code_message">Въведете този Mini-Code в сайта, за да създадете връзка с Вашето устройство (сдвояване), която ще се използва за удостоверяване на бъдещите Ви свързвания към сайта.</string>
+    <string name="authenticator_view_pairing_request">Заявка за сдвояване</string>
+    <string name="authenticator_view_paired_sites">Свързани сайтове</string>
+    <string name="authenticator_view_pairing_request_message">%1$s иска да се сдвои с Вашето устройство, за да Ви удостоверява при бъдещи свързвания.</string>
+    <string name="authenticator_view_authenticate_message">%1$s изисква удостоверяване. Приемете тази заявка само ако Вие сте я инициирали.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Дата на абонамента</string>
+    <string name="subscription_view_date_expiration">Дата на изтичане</string>
+    <string name="subscription_view_renewal">Автоматично подновяване</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Външен</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Източник</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Абонаментът Ви е настроен за автоматично подновяване чрез магазин за приложения, различен от този, свързан с текущото Ви устройство.</string>
+    <string name="subscription_view_origin_warning_part_2">Силно препоръчително е да анулирате подновяването през първоначалния магазин за приложения преди датата на изтичане и да се абонирате отново чрез новия магазин за приложения.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Подновяване: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Управлявай абонамента ми</string>
+    <string name="in_app_subscription_view_subscription_title">Абонамент</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Текущ абонамент</string>
+    <string name="contacts_view_title">Контакти</string>
 </resources>

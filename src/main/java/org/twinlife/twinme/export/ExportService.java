@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2025 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -22,6 +22,8 @@ import androidx.annotation.Nullable;
 import androidx.documentfile.provider.DocumentFile;
 
 import org.twinlife.twinlife.AssertPoint;
+import org.twinlife.twinlife.ErrorCode;
+import org.twinlife.twinlife.util.Logger;
 import org.twinlife.twinme.NotificationCenter;
 import org.twinlife.twinlife.ConversationService.Descriptor;
 import org.twinlife.twinlife.JobService;
@@ -34,6 +36,8 @@ import org.twinlife.twinme.models.Space;
 import org.twinlife.twinme.services.ServiceAssertPoint;
 import org.twinlife.twinme.ui.Intents;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -41,6 +45,7 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import net.lingala.zip4j.io.outputstream.ZipOutputStream;
 
@@ -100,36 +105,50 @@ public class ExportService extends Service implements ExportObserver {
     public static final String MESSAGE_ERROR = "error";
     public static final String MESSAGE_STATS = "stats";
     public static final String MESSAGE_EXPORT_NAME = "exportName";
+    public static final String MESSAGE_ERROR_CODE = "errorCode";
+
+    // Descriptor types in the order used to build the export file name (same order as the UI list).
+    private static final Descriptor.Type[] EXPORT_TYPE_ORDER = new Descriptor.Type[] {
+            Descriptor.Type.OBJECT_DESCRIPTOR,
+            Descriptor.Type.IMAGE_DESCRIPTOR,
+            Descriptor.Type.VIDEO_DESCRIPTOR,
+            Descriptor.Type.AUDIO_DESCRIPTOR,
+            Descriptor.Type.NAMED_FILE_DESCRIPTOR
+    };
 
     @Nullable
     private NotificationCenter mNotificationCenter;
-    private int mNotificationId;
+    private volatile int mNotificationId;
     private JobService.ProcessingLock mProcessingLock;
+    // The state below is updated from the main thread (actions), the twinlife thread (state changes)
+    // and the export thread (progress).
     @NonNull
     private final Set<Descriptor.Type> mFilterTypes = new HashSet<>();
     @Nullable
-    private ExportExecutor mExport;
+    private volatile ExportExecutor mExport;
     @Nullable
     private ZipOutputStream mZipOutputstream;
     @Nullable
     private DocumentFile mZipFile;
     @NonNull
-    private ExportState mState = ExportState.EXPORT_READY;
+    private volatile ExportState mState = ExportState.EXPORT_READY;
     @NonNull
-    private ExportStats mStats = new ExportStats();
+    private volatile ExportStats mStats = new ExportStats();
     private long mLastMessage;
-    private int mLastProgress;
+    private volatile int mLastProgress;
+    private final AtomicBoolean mFinished = new AtomicBoolean(false);
 
     @NonNull
     private String mApplicationName = "Twinme";
     @Nullable
-    private String mExportName;
-    private long mExportTotalSize;
+    private volatile String mExportName;
+    private volatile long mExportTotalSize;
+    private boolean mExportAll;
 
     @Nullable
     private TwinmeContext mTwinmeContext;
 
-    private long startTime = -1;
+    private volatile long startTime = -1;
 
     @Override
     public void onCreate() {
@@ -215,20 +234,14 @@ public class ExportService extends Service implements ExportObserver {
             Log.d(LOG_TAG, "onDestroy");
         }
 
-        if (mExport != null) {
-            mExport.dispose();
-            mExport = null;
+        final ExportExecutor export = mExport;
+        mExport = null;
+        if (export != null) {
+            export.dispose();
         }
 
-        // If a zip file is opened, close it.
-        if (mZipOutputstream != null) {
-            try {
-                mZipOutputstream.close();
-                mZipOutputstream = null;
-            } catch (Exception exception) {
-                Log.e(LOG_TAG, "Exception", exception);
-            }
-        }
+        // If a zip file is still opened, the export was interrupted: close and remove the partial file.
+        closeExport(false);
 
         // Force a cancel of the notification since the service may not be associated with the notification
         // if the service was started while in background and with battery restrictions.
@@ -257,9 +270,10 @@ public class ExportService extends Service implements ExportObserver {
             }
 
             mTwinmeContext.assertion(ServiceAssertPoint.SERVICE_TIMEOUT, AssertPoint.createLength(duration));
+            mTwinmeContext.execute(this::abortExport);
         }
 
-        finish();
+        onError(ErrorCode.TIMEOUT_ERROR, "export timeout");
     }
 
     /**
@@ -274,13 +288,34 @@ public class ExportService extends Service implements ExportObserver {
             Log.d(LOG_TAG, "onProgress state=" + state);
         }
 
+        // Once stopped, dispose() reports a last EXPORT_ERROR that we must ignore.
+        if (mFinished.get()) {
+            return;
+        }
+
         mStats = stats;
         mState = state;
         if (state == ExportState.EXPORT_DONE) {
+            // The ZIP central directory is written by close(): the archive is complete only after
+            // the stream is closed, hence close it before reporting the success.
+            if (!closeExport(true)) {
+                mState = ExportState.EXPORT_ERROR;
+                sendMessage(MESSAGE_STATE, ExportState.EXPORT_ERROR, stats);
+            } else {
+                mLastProgress = 100;
+                sendMessage(MESSAGE_STATE, state, stats);
+            }
+            finish();
+
+        } else if (state == ExportState.EXPORT_ERROR) {
+            // The export is aborted (write failure, cancel, dispose): remove the partial archive,
+            // report the error and stop the service, otherwise it stays in foreground forever
+            // when the activity is gone.
+            closeExport(false);
             sendMessage(MESSAGE_STATE, state, stats);
             finish();
 
-        } else if (state == ExportState.EXPORT_WAIT || state == ExportState.EXPORT_ERROR) {
+        } else if (state == ExportState.EXPORT_WAIT) {
             sendMessage(MESSAGE_STATE, state, stats);
 
         } else {
@@ -309,17 +344,22 @@ public class ExportService extends Service implements ExportObserver {
     /**
      * Report an error raised while exporting medias.
      *
+     * @param errorCode the error code to report.
      * @param message the error message.
      */
     @Override
-    public void onError(@NonNull String message) {
+    public void onError(@NonNull ErrorCode errorCode, @NonNull String message) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onError message=" + message);
+            Log.d(LOG_TAG, "onError errorCode=" + errorCode + " message=" + message);
         }
 
+        if (mExport == null) {
+            return;
+        }
         Intent intent = new Intent(Intents.INTENT_EXPORT_SERVICE_MESSAGE);
         intent.setPackage(getPackageName());
         intent.putExtra(MESSAGE_ERROR, message);
+        intent.putExtra(MESSAGE_ERROR_CODE, errorCode);
         sendBroadcast(intent);
     }
 
@@ -351,6 +391,7 @@ public class ExportService extends Service implements ExportObserver {
         final UUID contactId = (UUID)intent.getSerializableExtra(PARAM_CONTACT_ID);
 
         mExportName = null;
+        mExportAll = false;
         mExport.setTypeFilter(mFilterTypes.toArray(new Descriptor.Type[0]));
         if (groupId != null) {
             mExport.prepareGroup(groupId);
@@ -359,6 +400,7 @@ public class ExportService extends Service implements ExportObserver {
         } else if (spaceId != null) {
             mExport.prepareSpace(spaceId);
         } else {
+            mExportAll = true;
             mExport.prepareAll();
         }
     }
@@ -430,7 +472,8 @@ public class ExportService extends Service implements ExportObserver {
             Log.d(LOG_TAG, "onActionExport intent=" + intent);
         }
 
-        if (mExport == null || mNotificationCenter == null) {
+        final ExportExecutor export = mExport;
+        if (export == null || mNotificationCenter == null) {
             finish();
             return;
         }
@@ -442,21 +485,63 @@ public class ExportService extends Service implements ExportObserver {
             return;
         }
 
-        try {
-            final Uri uri = intent.getParcelableExtra(PARAM_EXPORT_URI);
-            final ContentResolver resolver = getContentResolver();
-            mNotificationId = mNotificationCenter.startExportService(this, 0);
-            if (uri != null) {
-                final OutputStream outputStream = resolver.openOutputStream(uri, "wt");
-                mZipOutputstream = new ZipOutputStream(outputStream);
-                mExport.setTypeFilter(mFilterTypes.toArray(new Descriptor.Type[0]));
-                mExport.runExport(mZipOutputstream);
-            }
-        } catch (Exception exception) {
-            Log.e(LOG_TAG, "Export failed: ", exception);
-
-            onError("export failed: " + exception.getMessage());
+        final Uri uri = intent.getParcelableExtra(PARAM_EXPORT_URI);
+        if (uri == null) {
+            onError(ErrorCode.BAD_REQUEST, "export failed: no destination");
+            return;
         }
+
+        // Open the destination first: when it fails (revoked permission, removed folder), we stay
+        // in EXPORT_WAIT without a foreground notification and the user can choose another location.
+        final ZipOutputStream zipOutputStream;
+        final DocumentFile zipFile;
+        try {
+            final ContentResolver resolver = getContentResolver();
+            final OutputStream outputStream = resolver.openOutputStream(uri, "wt");
+            if (outputStream == null) {
+                onError(ErrorCode.BAD_REQUEST, "export failed: cannot open " + uri);
+                return;
+            }
+            zipOutputStream = new ZipOutputStream(outputStream);
+            zipFile = DocumentFile.fromSingleUri(this, uri);
+        } catch (SecurityException exception) {
+            if (Logger.ERROR) {
+                Log.e(LOG_TAG, "Export failed: ", exception);
+            }
+            onError(ErrorCode.NOT_AUTHORIZED_OPERATION, "export forbidden: " + exception.getMessage());
+            return;
+
+        } catch (FileNotFoundException exception) {
+            if (Logger.ERROR) {
+                Log.e(LOG_TAG, "Export failed: ", exception);
+            }
+            onError(ErrorCode.FILE_NOT_FOUND, "file not found: " + exception.getMessage());
+            return;
+
+        } catch (IOException exception) {
+            if (Logger.ERROR) {
+                Log.e(LOG_TAG, "Export failed: ", exception);
+            }
+            onError(ErrorCode.NO_STORAGE_SPACE, "export failed: " + exception.getMessage());
+            return;
+
+        } catch (Exception exception) {
+            if (Logger.ERROR) {
+                Log.e(LOG_TAG, "Export failed: ", exception);
+            }
+            onError(ErrorCode.LIBRARY_ERROR, "export failed: " + exception.getMessage());
+            return;
+        }
+
+        synchronized (this) {
+            mZipOutputstream = zipOutputStream;
+            mZipFile = zipFile;
+        }
+        startTime = System.currentTimeMillis();
+        mLastProgress = 0;
+        mNotificationId = mNotificationCenter.startExportService(this, 0);
+        export.setTypeFilter(mFilterTypes.toArray(new Descriptor.Type[0]));
+        export.runExport(zipOutputStream);
     }
 
     /**
@@ -513,25 +598,89 @@ public class ExportService extends Service implements ExportObserver {
             return;
         }
 
-        mTwinmeContext.execute(() -> {
-            mExport.dispose();
-            mExport = null;
+        mTwinmeContext.execute(this::abortExport);
+    }
 
-            // If a zip file is opened, close it.
-            if (mZipOutputstream != null) {
+    /**
+     * Abort the export: the exporter is disposed (which reports EXPORT_ERROR and makes the export thread
+     * stop), the partial ZIP file is closed and removed, and the service is stopped.
+     */
+    private void abortExport() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "abortExport");
+        }
+
+        final ExportExecutor export = mExport;
+        mExport = null;
+        if (export != null) {
+            export.dispose();
+        }
+
+        // dispose() reports EXPORT_ERROR through onProgress() only while an export is running:
+        // make sure the archive is removed and the service stopped in every case.
+        closeExport(false);
+        if (mState != ExportState.EXPORT_ERROR) {
+            mState = ExportState.EXPORT_ERROR;
+            sendMessage(MESSAGE_STATE, mState, mStats);
+        }
+        finish();
+    }
+
+    /**
+     * Close the ZIP output stream.  When the export did not succeed, the partial archive is removed.
+     *
+     * @param success true when the export completed successfully.
+     * @return true if the archive was closed successfully or was already closed.
+     */
+    private boolean closeExport(boolean success) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "closeExport success=" + success);
+        }
+
+        boolean result = true;
+        final ZipOutputStream outputStream;
+        final DocumentFile zipFile;
+        synchronized (this) {
+            outputStream = mZipOutputstream;
+            mZipOutputstream = null;
+
+            zipFile = mZipFile;
+            mZipFile = null;
+        }
+        if (outputStream != null) {
+            try {
+                outputStream.close();
+
+            } catch (IOException exception) {
+                if (Logger.ERROR) {
+                    Logger.error(LOG_TAG, "Export close error", exception);
+                }
+                if (success) {
+                    onError(ErrorCode.NO_STORAGE_SPACE, "Close error: " + exception.getMessage());
+                }
+                result = false;
+            } catch (Exception exception) {
+                if (Logger.ERROR) {
+                    Log.e(LOG_TAG, "Could not close the ZIP file", exception);
+                }
+                if (success) {
+                    onError(ErrorCode.NO_STORAGE_SPACE, "Close error: " + exception.getMessage());
+                }
+                result = false;
+            }
+        }
+        if (zipFile != null) {
+            if (!success || !result) {
                 try {
-                    mZipOutputstream.close();
-                    mZipOutputstream = null;
+                    zipFile.delete();
                 } catch (Exception exception) {
-                    Log.e(LOG_TAG, "Could not close mZipOutputstream", exception);
+                    if (Logger.ERROR) {
+                        Log.e(LOG_TAG, "Could not remove the ZIP file", exception);
+                    }
                 }
             }
-
-            if (mZipFile != null) {
-                mZipFile.delete();
-                mZipFile = null;
-            }
-        });
+        }
+        return result;
     }
 
     /**
@@ -585,10 +734,11 @@ public class ExportService extends Service implements ExportObserver {
 
         final StringBuilder builder = new StringBuilder();
         final String prefixFileName;
-        if (mExport != null) {
-            final Space space = mExport.getSpace();
-            final Contact contact = mExport.getContact();
-            final Group group = mExport.getGroup();
+        final ExportExecutor export = mExport;
+        if (export != null && !mExportAll) {
+            final Space space = export.getSpace();
+            final Contact contact = export.getContact();
+            final Group group = export.getGroup();
             if (space != null) {
                 prefixFileName = ExportExecutor.exportName(space.getSpaceSettings().getName());
             } else if (contact != null && contact.getName() != null) {
@@ -605,21 +755,27 @@ public class ExportService extends Service implements ExportObserver {
         builder.append(prefixFileName);
         builder.append("-");
 
-        if (mFilterTypes.size() == 5) {
+        if (mFilterTypes.size() == EXPORT_TYPE_ORDER.length) {
             builder.append(EXPORT_ALL_SHORT_NAME);
             builder.append("-");
         } else {
-            for (Descriptor.Type type : mFilterTypes) {
+            // Use a fixed order and remember the short names already used: image and video share
+            // the same short name and the contact or space name may itself contain a short name.
+            final Set<String> usedShortNames = new HashSet<>();
+            for (Descriptor.Type type : EXPORT_TYPE_ORDER) {
+                if (!mFilterTypes.contains(type)) {
+                    continue;
+                }
                 String shortTypeName = getContentTypeShortName(type);
-                if (!shortTypeName.isEmpty() && !builder.toString().contains(shortTypeName)) {
+                if (!shortTypeName.isEmpty() && usedShortNames.add(shortTypeName)) {
                     builder.append(shortTypeName);
                     builder.append("-");
                 }
             }
         }
 
-        // Note YY is not supported old Android, use ISO format.
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        // Note YY is not supported old Android, use ISO format.  Use Locale.US to always get ASCII digits.
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         builder.append(simpleDateFormat.format(new Date()));
         builder.append(".zip");
 
@@ -657,6 +813,11 @@ public class ExportService extends Service implements ExportObserver {
     private void finish() {
         if (DEBUG) {
             Log.d(LOG_TAG, "finish");
+        }
+
+        // finish() can be reached several times (error reported by the export thread and by dispose()).
+        if (!mFinished.compareAndSet(false, true)) {
+            return;
         }
 
         stopForeground(true);

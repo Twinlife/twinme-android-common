@@ -43,7 +43,8 @@
     <color name="segmented_control_border_color">#ffffff</color>
     <color name="edit_text_color">#ffffff</color>
     <color name="splashscreen_logo_color">#ffffff</color>
-    <color name="popup_background_color">#484848</color>
+    <color name="popup_background_color">#1e1e1e</color>
+    <color name="add_container_background_color">#1e1e1e</color>
     <color name="migration_background_color">#484848</color>
     <color name="grey_item_color">#484848</color>
     <color name="time_color">#cc6e6e6e</color>

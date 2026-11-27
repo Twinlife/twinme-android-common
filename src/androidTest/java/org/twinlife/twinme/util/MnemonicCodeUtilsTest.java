@@ -57,7 +57,8 @@ class MnemonicCodeUtilsTest {
         assertEquals(words, String.join(" ", mnemonic));
     }
 
-    @ParameterizedTest(name = "Generate FR XOR + mnemonic {index} (data={0})")
+    // @Disabled is counted as a test failure by AGP's test engine
+    //@ParameterizedTest(name = "Generate FR XOR + mnemonic {index} (data={0})")
     @MethodSource("frenchXorData")
     @Disabled("we only support english for now")
     void genXorFrenchWords(String data, String words) {

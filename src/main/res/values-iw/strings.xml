@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">חזרה</string>
-    <string name="application_confirm">לְאַשֵׁר</string>
-    <string name="application_later">אחר כך</string>
-    <string name="application_ok">בסדר</string>
     <string name="application_cancel">בטל</string>
+    <string name="application_confirm">לְאַשֵׁר</string>
+    <string name="application_connected">חיבור מאובטח מופעל.</string>
+    <string name="application_connection_status_no_network">אין גישה לאינטרנט.</string>
+    <string name="application_connection_status_no_network_message">בדוק את חיבור הרשת שלך.</string>
+    <string name="application_connection_status_no_services">אין גישה לשירות.</string>
+    <string name="application_connection_status_no_services_message">נסה להשתמש ב-VPN.</string>
+    <string name="application_info">מידע</string>
+    <string name="application_later">אחר כך</string>
+    <string name="application_network_status_airplane_message">הופעל מצב טיסה.</string>
+    <string name="application_network_status_airplane_resolution">יש לבטל מצב טיסה ולהתחבר ל-Wi-Fi או לרשת סלולרית.</string>
+    <string name="application_network_status_connected_resolution">נסה/י להתחבר לרשת אחרת.</string>
+    <string name="application_network_status_connection_timeout">לא ניתן ליצור חיבור לאינטרנט.</string>
+    <string name="application_network_status_no_internet">אין חיבור לאינטרנט.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi מושבת.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi מושבת ואין חיבור לאינטרנט סלולרי.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">נא להפעיל Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">נא להפעיל Wi-Fi או חיבור לאינטרנט סלולרי.</string>
+    <string name="application_not_connected">חיבור מאובטח מתבצע…</string>
+    <string name="application_ok">בסדר</string>
+    <string name="application_operation_failure">הפעולה נכשלה</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">תָלוּי וְעוֹמֵד</string>
+    <string name="show_contact_view_revoked">נמחק</string>
+
     <string name="deleted_account_view_warning">שים לב‼️</string>
-    <string name="streaming_audio_view_error_message">אירעה שגיאה. בבקשה נסה שוב.</string>
     <string name="edit_contact_view_message">איש קשר זה לא יוכל עוד להשיג אותך.</string>
+    <string name="streaming_audio_view_error_message">אירעה שגיאה. בבקשה נסה שוב.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">תוקפה של בקשה זו פג. נא לחזור לאתר ולהתחיל מחדש.</string>
+    <string name="authenticator_view_authentication">אימות</string>
+    <string name="authenticator_view_authentication_application">אימות באמצעות היישום</string>
+    <string name="authenticator_view_enter_code_message">הזינו את הקוד שסופק כדי לאשר את הבקשה.</string>
+    <string name="authenticator_view_mini_code_message">הזינו את ה Mini-Code הזה באתר כדי ליצור קישור עם המכשיר שלכם (צימוד); קישור זה ישמש לאימות החיבורים העתידיים שלכם לאתר.</string>
+    <string name="authenticator_view_pairing_request">בקשת צימוד</string>
+    <string name="authenticator_view_paired_sites">אתרים מקושרים</string>
+    <string name="authenticator_view_pairing_request_message">האתר %1$s מעוניין לבצע צימוד למכשיר שלכם, על מנת לאמת את זהותכם בחיבורים עתידיים.</string>
+    <string name="authenticator_view_authenticate_message">האתר %1$s מבקש לבצע אימות. יש לאשר בקשה זו אך ורק אם אתם יזמתם אותה.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">תאריך המנוי</string>
+    <string name="subscription_view_date_expiration">תאריך תפוגה</string>
+    <string name="subscription_view_renewal">חידוש אוטומטי</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">חיצוני</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">מקור</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">המנוי שלך מוגדר להתחדש באופן אוטומטי דרך חנות אפליקציות השונה מזו המשויכת למכשיר הנוכחי שלך.</string>
+    <string name="subscription_view_origin_warning_part_2">מומלץ מאוד לבטל את החידוש דרך חנות האפליקציות המקורית לפני תאריך הסיום, ולבצע מנוי מחדש דרך חנות האפליקציות החדשה.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">חידוש: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">נהל את המנוי שלי</string>
+    <string name="in_app_subscription_view_subscription_title">מִנוּי</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">מנוי נוכחי</string>
+    <string name="contacts_view_title">אנשי קשר</string>
 </resources>

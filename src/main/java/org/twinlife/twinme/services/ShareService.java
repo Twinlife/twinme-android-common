@@ -221,7 +221,7 @@ public class ShareService extends AbstractTwinmeService {
         if (DEBUG) {
             Log.d(LOG_TAG, "ConversationService.pushObject: requestId=" + requestId + " conversationId=" + mConversationId + " message=" + message + " copyAllowed=" + copyAllowed);
         }
-        mTwinmeContext.pushMessage(requestId, mConversation, null, null, message, copyAllowed, expiration);
+        mTwinmeContext.pushMessage(requestId, mConversation, null, null, message, copyAllowed, expiration * 1000L);
     }
 
     public void pushFile(@NonNull Uri file, @NonNull String filename, @NonNull ConversationService.Descriptor.Type type, boolean toDelete, boolean allowCopy,

@@ -77,7 +77,7 @@ public class Design {
 
     public static final int FONT_COLOR_RED = Color.rgb(255, 77, 85);
     public static final int FONT_COLOR_BLUE = Color.rgb(74, 144, 226);
-    public static final int FONT_COLOR_GREY = Color.rgb(178, 178, 178);
+    public static final int FONT_COLOR_GREY = Color.rgb(158, 158, 158);
     public static final int FONT_COLOR_DESCRIPTION = Color.rgb(142, 142, 142);
 
     public static final int BLUE_NORMAL = Color.rgb(0, 174, 255);
@@ -143,6 +143,7 @@ public class Design {
     public static TextStyle FONT_MEDIUM42;
     public static TextStyle FONT_MEDIUM44;
     public static TextStyle FONT_MEDIUM54;
+    public static TextStyle FONT_MEDIUM84;
     public static TextStyle FONT_ITALIC_28;
     public static TextStyle FONT_BOLD28;
     public static TextStyle FONT_BOLD26;
@@ -188,7 +189,8 @@ public class Design {
     public static int AVATAR_DEFAULT_COLOR;
     public static int EDIT_TEXT_TEXT_COLOR;
     public static int SEPARATOR_COLOR;
-    public static int POPUP_BACKGROUND_COLOR;
+    public static int BOTTOM_SHEET_BACKGROUND_COLOR;
+    public static int ADD_CONTAINER_BACKGROUND_COLOR;
     public static int MIGRATION_BACKGROUND_COLOR;
     public static int GREY_ITEM_COLOR;
     public static int SPLASHSCREEN_IMAGE_COLOR;
@@ -566,6 +568,7 @@ public class Design {
         FONT_MEDIUM42 = new TextStyle(mediumTypeface, (MIN_RATIO * 42 * fontScale) + adjustFontSize);
         FONT_MEDIUM44 = new TextStyle(mediumTypeface, (MIN_RATIO * 44 * fontScale) + adjustFontSize);
         FONT_MEDIUM54 = new TextStyle(mediumTypeface, (MIN_RATIO * 54 * fontScale) + adjustFontSize);
+        FONT_MEDIUM84 = new TextStyle(mediumTypeface, (MIN_RATIO * 84 * fontScale) + adjustFontSize);
 
         FONT_ITALIC_28 = new TextStyle(italicTypeface, (MIN_RATIO * 28 * fontScale) + adjustFontSize);
 
@@ -761,7 +764,8 @@ public class Design {
         AVATAR_DEFAULT_COLOR = ResourcesCompat.getColor(context.getResources(), R.color.avatar_default_color, context.getTheme());
         EDIT_TEXT_TEXT_COLOR = ResourcesCompat.getColor(context.getResources(), R.color.edit_text_color, context.getTheme());
         SEPARATOR_COLOR = ResourcesCompat.getColor(context.getResources(), R.color.separator_color, context.getTheme());
-        POPUP_BACKGROUND_COLOR = ResourcesCompat.getColor(context.getResources(), R.color.popup_background_color, context.getTheme());
+        BOTTOM_SHEET_BACKGROUND_COLOR = ResourcesCompat.getColor(context.getResources(), R.color.popup_background_color, context.getTheme());
+        ADD_CONTAINER_BACKGROUND_COLOR = ResourcesCompat.getColor(context.getResources(), R.color.add_container_background_color, context.getTheme());
         MIGRATION_BACKGROUND_COLOR = ResourcesCompat.getColor(context.getResources(), R.color.migration_background_color, context.getTheme());
         GREY_ITEM_COLOR = ResourcesCompat.getColor(context.getResources(), R.color.grey_item_color, context.getTheme());
         SPLASHSCREEN_IMAGE_COLOR = ResourcesCompat.getColor(context.getResources(), R.color.grey_item_color, context.getTheme());
@@ -784,7 +788,7 @@ public class Design {
 
         TOOLBAR_COLOR = mMainStyle;
         CONVERSATION_ICON_COLOR = mMainStyle;
-        LIGHT_GREY_BACKGROUND_COLOR = Color.parseColor("#f9f9f9");
+        LIGHT_GREY_BACKGROUND_COLOR = Color.parseColor("#f1f1f1");
         GREY_BACKGROUND_COLOR = Color.parseColor("#efefef");
         WHITE_COLOR = Color.parseColor("#ffffff");
         BLACK_COLOR = Color.parseColor("#000000");
@@ -814,7 +818,8 @@ public class Design {
         AVATAR_DEFAULT_COLOR = Color.parseColor("#f2f3f5");
         EDIT_TEXT_TEXT_COLOR = Color.parseColor("#2c2c2c");
         SEPARATOR_COLOR = Color.parseColor("#80c7c7cc");
-        POPUP_BACKGROUND_COLOR = Color.parseColor("#ffffff");
+        BOTTOM_SHEET_BACKGROUND_COLOR = Color.parseColor("#ffffff");
+        ADD_CONTAINER_BACKGROUND_COLOR = Color.parseColor("#f1f1f1");
         MIGRATION_BACKGROUND_COLOR = Color.parseColor("#f3f3f3");
         GREY_ITEM_COLOR = Color.parseColor("#f3f3f3");
         TIME_COLOR = Color.parseColor("#666E6E6E");
@@ -866,7 +871,8 @@ public class Design {
         AVATAR_DEFAULT_COLOR = Color.parseColor("#f2f3f5");
         EDIT_TEXT_TEXT_COLOR = Color.parseColor("#ffffff");
         SEPARATOR_COLOR = Color.parseColor("#80C7C7FF");
-        POPUP_BACKGROUND_COLOR = Color.parseColor("#484848");
+        BOTTOM_SHEET_BACKGROUND_COLOR = Color.parseColor("#1e1e1e");
+        ADD_CONTAINER_BACKGROUND_COLOR = Color.parseColor("#1e1e1e");
         MIGRATION_BACKGROUND_COLOR = Color.parseColor("#484848");
         GREY_ITEM_COLOR = Color.parseColor("#484848");
         TIME_COLOR = Color.parseColor("#CC6E6E6E");

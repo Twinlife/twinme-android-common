@@ -58,9 +58,9 @@ public class AbstractBottomSheetView extends RelativeLayout {
     }
 
     protected static final int DESIGN_AVATAR_MARGIN = 60;
-    protected static final int DESIGN_AVATAR_HEIGHT = 148;
+    protected static final int DESIGN_AVATAR_SIZE = 148;
     protected static final int DESIGN_ICON_VIEW_SIZE = 72;
-    private static final int DESIGN_ICON_IMAGE_VIEW_HEIGHT = 32;
+    private static final int DESIGN_ICON_IMAGE_VIEW_SIZE = 32;
     protected static final int DESIGN_BULLET_VIEW_SIZE = 26;
     private static final int DESIGN_BULLET_VIEW_MARGIN = 20;
     protected static final int DESIGN_TITLE_MARGIN = 60;
@@ -357,7 +357,7 @@ public class AbstractBottomSheetView extends RelativeLayout {
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mActionView.setBackground(scrollIndicatorBackground);
 
         ViewGroup.LayoutParams layoutParams = mSlideMarkView.getLayoutParams();
@@ -379,7 +379,8 @@ public class AbstractBottomSheetView extends RelativeLayout {
         if (mAvatarView != null) {
             layoutParams = mAvatarView.getLayoutParams();
             mAvatarView.setBackgroundColor(Design.WHITE_COLOR);
-            layoutParams.height = (int) (DESIGN_AVATAR_HEIGHT * Design.HEIGHT_RATIO);
+            layoutParams.width = (int) (DESIGN_AVATAR_SIZE * Design.HEIGHT_RATIO);
+            layoutParams.height = (int) (DESIGN_AVATAR_SIZE * Design.HEIGHT_RATIO);
 
             marginLayoutParams = (ViewGroup.MarginLayoutParams) mAvatarView.getLayoutParams();
             marginLayoutParams.topMargin = (int) (DESIGN_AVATAR_MARGIN * Design.HEIGHT_RATIO);
@@ -401,7 +402,8 @@ public class AbstractBottomSheetView extends RelativeLayout {
 
             if (mIconImageView != null) {
                 layoutParams = mIconImageView.getLayoutParams();
-                layoutParams.height = (int) (DESIGN_ICON_IMAGE_VIEW_HEIGHT * Design.HEIGHT_RATIO);
+                layoutParams.width = (int) (DESIGN_ICON_IMAGE_VIEW_SIZE * Design.HEIGHT_RATIO);
+                layoutParams.height = (int) (DESIGN_ICON_IMAGE_VIEW_SIZE * Design.HEIGHT_RATIO);
                 mIconImageView.setColorFilter(Color.WHITE);
             }
         }
@@ -584,7 +586,7 @@ public class AbstractBottomSheetView extends RelativeLayout {
                 mMessageView.setTextColor(Color.WHITE);
             }
         } else {
-            scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+            scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             if (mTitleView != null && mCancelTextView != null) {
                 mTitleView.setTextColor(Design.FONT_COLOR_DEFAULT);
                 mCancelTextView.setTextColor(Design.FONT_COLOR_DEFAULT);

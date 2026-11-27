@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Terug</string>
-    <string name="application_confirm">Bevestigen</string>
-    <string name="application_later">Later</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Annuleren</string>
+    <string name="application_confirm">Bevestigen</string>
+    <string name="application_connected">Beveiligde verbinding ingeschakeld.</string>
+    <string name="application_connection_status_no_network">Geen toegang tot het internet.</string>
+    <string name="application_connection_status_no_network_message">Controleer uw netwerkverbinding.</string>
+    <string name="application_connection_status_no_services">Geen toegang tot de dienst.</string>
+    <string name="application_connection_status_no_services_message">Probeer een VPN te gebruiken.</string>
+    <string name="application_info">Info</string>
+    <string name="application_later">Later</string>
+    <string name="application_network_status_airplane_message">Vliegtuigmodus ingeschakeld</string>
+    <string name="application_network_status_airplane_resolution">Schakel de vliegtuimodus uit en maak verbinding met een Wi-Fi of mobiel netwerk.</string>
+    <string name="application_network_status_connected_resolution">Probeer het met een ander netwerk.</string>
+    <string name="application_network_status_connection_timeout">Het is niet mogelijk een internetverbinding tot stand te brengen.</string>
+    <string name="application_network_status_no_internet">Geen internetverbinding.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi is uitgeschakeld.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi is uitgeschakeld en er is geen mobiele netwerkverbinding.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Schakel Wi-Fi in.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Schakel Wi-Fi in of activeer de mobiele internetverbinding.</string>
+    <string name="application_not_connected">Beveiligde verbinding bezig…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Werking mislukt</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">In behandeling</string>
+    <string name="show_contact_view_revoked">Verwijderd</string>
+
     <string name="deleted_account_view_warning">Aandacht‼️</string>
-    <string name="streaming_audio_view_error_message">Er is een fout opgetreden. Probeer het alstublieft nog een keer.</string>
     <string name="edit_contact_view_message">Dit contact kan u niet meer bereiken.</string>
+    <string name="streaming_audio_view_error_message">Er is een fout opgetreden. Probeer het alstublieft nog een keer.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Dit verzoek is verlopen. Ga terug naar de site en begin opnieuw.</string>
+    <string name="authenticator_view_authentication">Authenticatie</string>
+    <string name="authenticator_view_authentication_application">Authenticatie via de applicatie</string>
+    <string name="authenticator_view_enter_code_message">Voer de verstrekte code in om het verzoek te accepteren.</string>
+    <string name="authenticator_view_mini_code_message">Voer deze \'mini-code\' in op de website om een ​​koppeling met je apparaat tot stand te brengen; deze koppeling wordt vervolgens gebruikt om je toekomstige verbindingen met de website te verifiëren.</string>
+    <string name="authenticator_view_pairing_request">Koppelingsverzoek</string>
+    <string name="authenticator_view_paired_sites">Gekoppelde sites</string>
+    <string name="authenticator_view_pairing_request_message">%1$s wil een koppeling met uw apparaat tot stand brengen om u bij toekomstige verbindingen te kunnen verifiëren.</string>
+    <string name="authenticator_view_authenticate_message">%1$s vraagt ​​je om je te verifiëren. Accepteer dit verzoek alleen als je het zelf hebt geïnitieerd.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Abonnementsdatum</string>
+    <string name="subscription_view_date_expiration">Vervaldatum</string>
+    <string name="subscription_view_renewal">Automatische verlenging</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Extern</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Bron</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Je abonnement wordt automatisch verlengd via een andere app-winkel dan die welke aan je huidige apparaat is gekoppeld.</string>
+    <string name="subscription_view_origin_warning_part_2">Het wordt sterk aanbevolen om de verlenging vóór de vervaldatum te annuleren in de oorspronkelijke app-winkel en vervolgens een nieuw abonnement af te sluiten via de nieuwe app-winkel.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Verlenging : %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Beheer mijn abonnement</string>
+    <string name="in_app_subscription_view_subscription_title">Abonnement</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Huidig abonnement</string>
+    <string name="contacts_view_title">Contacten</string>
 </resources>

@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Tilbage</string>
-    <string name="application_confirm">Bekræft</string>
-    <string name="application_later">Senere</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Annullér</string>
+    <string name="application_confirm">Bekræft</string>
+    <string name="application_connected">Sikker forbindelse aktiveret.</string>
+    <string name="application_connection_status_no_network">Ingen internetadgang.</string>
+    <string name="application_connection_status_no_network_message">Tjek din netværksforbindelse.</string>
+    <string name="application_connection_status_no_services">Ingen adgang til tjenesten.</string>
+    <string name="application_connection_status_no_services_message">Prøv at bruge en VPN.</string>
+    <string name="application_info">Info</string>
+    <string name="application_later">Senere</string>
+    <string name="application_network_status_airplane_message">Flytilstand aktiveret.</string>
+    <string name="application_network_status_airplane_resolution">Deaktiver venligst flytilstand, og forbind til et WiFi- eller mobilnetværk.</string>
+    <string name="application_network_status_connected_resolution">Prøv at oprette forbindelse til et andet netværk.</string>
+    <string name="application_network_status_connection_timeout">Kan ikke oprette forbindelse til internettet.</string>
+    <string name="application_network_status_no_internet">Ingen internetforbindelse.</string>
+    <string name="application_network_status_wifi_disabled">WiFi er deaktiveret.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">WiFi er deaktiveret, og der er ingen mobil internetforbindelse.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Slå venligst WiFi til.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Slå venligst WiFi eller en mobil internetforbindelse til.</string>
+    <string name="application_not_connected">Sikker forbindelse er i gang…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Handlingen mislykkedes</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Afventende</string>
+    <string name="show_contact_view_revoked">Slettet</string>
+
     <string name="deleted_account_view_warning">Advare‼️</string>
-    <string name="streaming_audio_view_error_message">En fejl er opstået. Prøv venligst igen.</string>
     <string name="edit_contact_view_message">Denne kontakt vil ikke længere kunne nå dig.</string>
+    <string name="streaming_audio_view_error_message">En fejl er opstået. Prøv venligst igen.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Denne anmodning er udløbet. Vend venligst tilbage til siden, og start forfra.</string>
+    <string name="authenticator_view_authentication">Godkendelse</string>
+    <string name="authenticator_view_authentication_application">Godkendelse via applikationen</string>
+    <string name="authenticator_view_enter_code_message">Indtast den angivne kode for at acceptere anmodningen.</string>
+    <string name="authenticator_view_mini_code_message">Indtast denne Mini-Code på webstedet for at oprette en relation til din enhed (parring), som vil blive brugt til at godkende dine fremtidige forbindelser til webstedet.</string>
+    <string name="authenticator_view_pairing_request">Anmodning om parring</string>
+    <string name="authenticator_view_paired_sites">Parrede websteder</string>
+    <string name="authenticator_view_pairing_request_message">%1$s ønsker at oprette forbindelse (parre) med din enhed for at kunne godkende dig ved fremtidige forbindelser.</string>
+    <string name="authenticator_view_authenticate_message">%1$s anmoder om godkendelse. Acceptér kun denne anmodning, hvis det er dig, der har igangsat den.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Abonnementsdato</string>
+    <string name="subscription_view_date_expiration">Udløbsdato</string>
+    <string name="subscription_view_renewal">Automatisk fornyelse</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Ekstern</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Kilde</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Dit abonnement er indstillet til automatisk fornyelse via en anden appbutik end den, der er knyttet til din nuværende enhed.</string>
+    <string name="subscription_view_origin_warning_part_2">Det anbefales på det kraftigste, at du opsiger fornyelsen via den oprindelige appbutik inden udløbsdatoen og tegner et nyt abonnement via den nye appbutik.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Fornyelse: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Administrer mit abonnement</string>
+    <string name="in_app_subscription_view_subscription_title">Abonnement</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Nuværende abonnement</string>
+    <string name="contacts_view_title">Kontakter</string>
 </resources>

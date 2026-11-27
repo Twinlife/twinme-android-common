@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">戻る</string>
-    <string name="application_confirm">確認</string>
-    <string name="application_later">後で</string>
-    <string name="application_ok">はい</string>
     <string name="application_cancel">キャンセル</string>
+    <string name="application_confirm">確認</string>
+    <string name="application_connected">安全な接続が有効になっています。</string>
+    <string name="application_connection_status_no_network">インターネットアクセスなし。</string>
+    <string name="application_connection_status_no_network_message">ネットワーク接続を確認します。</string>
+    <string name="application_connection_status_no_services">サービスにアクセスできません。</string>
+    <string name="application_connection_status_no_services_message">VPN を使用してみます。</string>
+    <string name="application_info">情報</string>
+    <string name="application_later">後で</string>
+    <string name="application_network_status_airplane_message">機内モードが有効になっています。</string>
+    <string name="application_network_status_airplane_resolution">機内モードを無効にして、Wi-Fiまたはモバイルネットワークに接続してください。</string>
+    <string name="application_network_status_connected_resolution">別のネットワークに接続してみてください。</string>
+    <string name="application_network_status_connection_timeout">インターネット接続を確立できません。</string>
+    <string name="application_network_status_no_internet">インターネットに接続されていません。</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fiが無効になっています。</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fiが無効になっているため、モバイルインターネット接続がありません。</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Wi-Fiをオンにしてください。</string>
+    <string name="application_network_status_wifi_disabled_resolution">Wi-Fiをオンにするか、モバイルインターネット接続を有効にしてください。</string>
+    <string name="application_not_connected">進行中の安全な接続…</string>
+    <string name="application_ok">はい</string>
+    <string name="application_operation_failure">操作に失敗しました</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">保留中</string>
+    <string name="show_contact_view_revoked">削除されました</string>
+
     <string name="deleted_account_view_warning">警告です‼️</string>
-    <string name="streaming_audio_view_error_message">エラーが発生しました。 もう一度試してください。</string>
     <string name="edit_contact_view_message">この連絡先はあなたに連絡できなくなります。</string>
+    <string name="streaming_audio_view_error_message">エラーが発生しました。 もう一度試してください。</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">このリクエストの有効期限が切れています。サイトに戻って、最初からやり直してください。</string>
+    <string name="authenticator_view_authentication">認証</string>
+    <string name="authenticator_view_authentication_application">アプリケーション経由の認証</string>
+    <string name="authenticator_view_enter_code_message">提示されたコードを入力して、この要求を承認してください。</string>
+    <string name="authenticator_view_mini_code_message">サイト上でこのミニコードを入力して、お使いのデバイスとの関連付け（ペアリング）を行ってください。これにより、今後そのサイトに接続する際の認証が可能になります。</string>
+    <string name="authenticator_view_pairing_request">ペアリングの要求</string>
+    <string name="authenticator_view_paired_sites">ペアリング済みサイト</string>
+    <string name="authenticator_view_pairing_request_message">%1$s が、今後の接続時にあなたを認証するため、お使いのデバイスとのペアリングを求めています。</string>
+    <string name="authenticator_view_authenticate_message">%1$s が認証を求めています。ご自身で操作を開始した場合にのみ、この要求を承認してください。</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">登録日</string>
+    <string name="subscription_view_date_expiration">有効期限</string>
+    <string name="subscription_view_renewal">自動更新</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">外部</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">ソース</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">現在ご利用のサブスクリプションは、現在お使いのデバイスに関連付けられているものとは別のアプリストアを通じて、自動更新される設定になっています。</string>
+    <string name="subscription_view_origin_warning_part_2">有効期限が切れる前に、元のアプリストアで自動更新をキャンセルし、新しいアプリストアから改めて登録し直すことを強く推奨します。</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">リニューアル ： %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">サブスクリプションを管理する</string>
+    <string name="in_app_subscription_view_subscription_title">サブスクリプション</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">現在のサブスクリプション</string>
+    <string name="contacts_view_title">連絡先</string>
 </resources>

@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Quay lại</string>
-    <string name="application_confirm">Xác nhận</string>
-    <string name="application_later">Để sau</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Hủy</string>
+    <string name="application_confirm">Xác nhận</string>
+    <string name="application_connected">Kết nối bảo mật đã được kích hoạt.</string>
+    <string name="application_connection_status_no_network">Không có kết nối Internet.</string>
+    <string name="application_connection_status_no_network_message">Kiểm tra kết nối mạng của bạn.</string>
+    <string name="application_connection_status_no_services">Không thể truy cập dịch vụ.</string>
+    <string name="application_connection_status_no_services_message">Hãy thử sử dụng VPN.</string>
+    <string name="application_info">Thông tin</string>
+    <string name="application_later">Để sau</string>
+    <string name="application_network_status_airplane_message">Chế độ máy bay đang bật.</string>
+    <string name="application_network_status_airplane_resolution">Vui lòng tắt chế độ máy bay và kết nối với mạng Wi-Fi hoặc dữ liệu di động.</string>
+    <string name="application_network_status_connected_resolution">Thử kết nối với một mạng khác.</string>
+    <string name="application_network_status_connection_timeout">Không thể thiết lập kết nối Internet.</string>
+    <string name="application_network_status_no_internet">Không có kết nối Internet.\nVui lòng kết nối Wi-Fi hoặc mạng di động.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi đã bị tắt.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi đã bị tắt và không có kết nối dữ liệu di động.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Vui lòng bật Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Vui lòng bật Wi-Fi hoặc kích hoạt kết nối dữ liệu di động.</string>
+    <string name="application_not_connected">Đang thiết lập kết nối bảo mật…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Thao tác thất bại</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Đang chờ</string>
+    <string name="show_contact_view_revoked">Đã xóa</string>
+
     <string name="deleted_account_view_warning">Cảnh báo‼️</string>
-    <string name="streaming_audio_view_error_message">Đã xảy ra lỗi. Vui lòng thử lại.</string>
     <string name="edit_contact_view_message">Liên hệ này sẽ không thể liên lạc với bạn nữa.</string>
+    <string name="streaming_audio_view_error_message">Đã xảy ra lỗi. Vui lòng thử lại.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Yêu cầu này đã hết hạn. Vui lòng quay lại trang web và bắt đầu lại.</string>
+    <string name="authenticator_view_authentication">Xác thực</string>
+    <string name="authenticator_view_authentication_application">Xác thực thông qua ứng dụng</string>
+    <string name="authenticator_view_enter_code_message">Hãy nhập mã được cung cấp để chấp nhận yêu cầu.</string>
+    <string name="authenticator_view_mini_code_message">Hãy nhập Mini-Code này trên trang web để thiết lập liên kết với thiết bị của bạn (ghép nối); liên kết này sẽ được sử dụng để xác thực các lần truy cập của bạn vào trang web đó trong tương lai.</string>
+    <string name="authenticator_view_pairing_request">Yêu cầu ghép nối</string>
+    <string name="authenticator_view_paired_sites">Các trang web đã ghép nối</string>
+    <string name="authenticator_view_pairing_request_message">%1$s muốn ghép nối với thiết bị của bạn để xác thực danh tính của bạn trong các lần truy cập sau này.</string>
+    <string name="authenticator_view_authenticate_message">%1$s đang yêu cầu bạn xác thực. Chỉ chấp nhận yêu cầu này nếu chính bạn là người khởi tạo nó.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Ngày đăng ký</string>
+    <string name="subscription_view_date_expiration">Ngày hết hạn</string>
+    <string name="subscription_view_renewal">Tự động gia hạn</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Bên ngoài</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Nguồn</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Gói đăng ký của bạn được thiết lập để tự động gia hạn thông qua một cửa hàng ứng dụng khác với cửa hàng đang liên kết với thiết bị hiện tại của bạn.</string>
+    <string name="subscription_view_origin_warning_part_2">Bạn nên hủy gia hạn thông qua cửa hàng ứng dụng ban đầu trước ngày hết hạn, sau đó thực hiện đăng ký lại qua cửa hàng ứng dụng mới.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Gia hạn: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Quản lý đăng ký của tôi</string>
+    <string name="in_app_subscription_view_subscription_title">Đăng ký</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Đăng ký hiện tại</string>
+    <string name="contacts_view_title">Liên hệ</string>
 </resources>

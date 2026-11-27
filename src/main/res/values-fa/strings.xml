@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">بازگشت</string>
-    <string name="application_confirm">تایید</string>
-    <string name="application_later">بعد</string>
-    <string name="application_ok">خوب</string>
     <string name="application_cancel">لغو</string>
+    <string name="application_confirm">تایید</string>
+    <string name="application_connected">اتصال ایمن فعال است.</string>
+    <string name="application_connection_status_no_network">بدون دسترسی به اینترنت</string>
+    <string name="application_connection_status_no_network_message">اتصال شبکه خود را بررسی کنید.</string>
+    <string name="application_connection_status_no_services">دسترسی به سرویس وجود ندارد.</string>
+    <string name="application_connection_status_no_services_message">سعی کنید از VPN استفاده کنید.</string>
+    <string name="application_info">اطلاعات</string>
+    <string name="application_later">بعد</string>
+    <string name="application_network_status_airplane_message">حالت هواپیما فعال است</string>
+    <string name="application_network_status_airplane_resolution">لطفا حالت هواپیما را غیرفعال کنید و به یک Wi-Fi یا شبکه تلفن همراه متصل شوید.</string>
+    <string name="application_network_status_connected_resolution">سعی کنید به یک شبکه دیگر وصل شوید.</string>
+    <string name="application_network_status_connection_timeout">اتصال به اینترنت برقرار نمیشود.</string>
+    <string name="application_network_status_no_internet">اتصال به اینترنت برقرار نیست.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi غیر فعال است</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi غیرفعال است و اتصال به اینترنت همراه برقرار نیست.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">لطفا Wi-Fi را روشن کنید.</string>
+    <string name="application_network_status_wifi_disabled_resolution">لطفا Wi-Fi را فعال کنید یا اتصال اینترنت همراه را فعال کنید.</string>
+    <string name="application_not_connected">اتصال ایمن در حال انجام است…</string>
+    <string name="application_ok">خوب</string>
+    <string name="application_operation_failure">عدم انجام عملیات</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">انتظار</string>
+    <string name="show_contact_view_revoked">حذف شد</string>
+
     <string name="deleted_account_view_warning">توجه‼️</string>
-    <string name="streaming_audio_view_error_message">خطایی رخ داده است. لطفا دوباره تلاش کنید.</string>
     <string name="edit_contact_view_message">این مخاطب دیگر نمی تواند با شما تماس بگیرد.</string>
+    <string name="streaming_audio_view_error_message">خطایی رخ داده است. لطفا دوباره تلاش کنید.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">مهلت این درخواست به پایان رسیده است. لطفاً به سایت بازگردید و دوباره شروع کنید.</string>
+    <string name="authenticator_view_authentication">احراز هویت</string>
+    <string name="authenticator_view_authentication_application">احراز هویت از طریق برنامه</string>
+    <string name="authenticator_view_enter_code_message">برای پذیرش درخواست، کد ارائه‌شده را وارد کنید.</string>
+    <string name="authenticator_view_mini_code_message">این «کد کوچک» (Mini-Code) را در سایت وارد کنید تا ارتباطی میان دستگاه شما و سایت برقرار شود (جفت‌سازی)؛ این ارتباط برای احراز هویتِ اتصال‌های بعدی شما به سایت مورد استفاده قرار خواهد گرفت.</string>
+    <string name="authenticator_view_pairing_request">درخواست جفت</string>
+    <string name="authenticator_view_paired_sites">سایت‌های جفت‌شده</string>
+    <string name="authenticator_view_pairing_request_message">%1$s می‌خواهد با دستگاه شما جفت شود تا در اتصال‌های آینده هویت شما را تأیید کند.</string>
+    <string name="authenticator_view_authenticate_message">سایت %1$s درخواست احراز هویت دارد. تنها در صورتی این درخواست را بپذیرید که خودتان آن را آغاز کرده باشید.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">تاریخ اشتراک</string>
+    <string name="subscription_view_date_expiration">تاریخ انقضا</string>
+    <string name="subscription_view_renewal">تمدید خودکار</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">خارجی</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">منبع</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">اشتراک شما به‌گونه‌ای تنظیم شده است که به‌طور خودکار از طریق فروشگاه برنامه‌ای (App Store) متفاوت از فروشگاهِ مرتبط با دستگاه فعلی‌تان، تمدید شود.</string>
+    <string name="subscription_view_origin_warning_part_2">اکیداً توصیه می‌شود که پیش از تاریخ انقضا، تمدید اشتراک را از طریق فروشگاه اپلیکیشنِ اولیه لغو کنید و مجدداً از طریق فروشگاه اپلیکیشن جدید مشترک شوید.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">بازسازی : %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">اشتراک من را مدیریت کنم</string>
+    <string name="in_app_subscription_view_subscription_title">اشتراک، ابونمان</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">اشتراک فعلی</string>
+    <string name="contacts_view_title">مخاطب</string>
 </resources>

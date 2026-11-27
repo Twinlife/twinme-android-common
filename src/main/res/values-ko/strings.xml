@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">뒤로</string>
-    <string name="application_confirm">확인</string>
-    <string name="application_later">나중</string>
-    <string name="application_ok">확인</string>
     <string name="application_cancel">취소</string>
+    <string name="application_confirm">확인</string>
+    <string name="application_connected">보안 연결이 활성화되었습니다.</string>
+    <string name="application_connection_status_no_network">인터넷 접속 불가.</string>
+    <string name="application_connection_status_no_network_message">네트워크 연결을 확인하세요.</string>
+    <string name="application_connection_status_no_services">서비스에 대한 액세스가 없습니다.</string>
+    <string name="application_connection_status_no_services_message">VPN을 사용해 보세요.</string>
+    <string name="application_info">정보</string>
+    <string name="application_later">나중</string>
+    <string name="application_network_status_airplane_message">비행기 모드가 활성화되었습니다.</string>
+    <string name="application_network_status_airplane_resolution">비행기 모드를 끄고 와이파이 또는 모바일 네트워크를 연결해 주세요.</string>
+    <string name="application_network_status_connected_resolution">다른 네트워크에 연결하세요.</string>
+    <string name="application_network_status_connection_timeout">인터넷에 연결할 수 없습니다.</string>
+    <string name="application_network_status_no_internet">인터넷에 연결되지 않았습니다.</string>
+    <string name="application_network_status_wifi_disabled">와이파이를 사용할 수 없습니다.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">와이파이를 사용할 수 없으며 모바일 인터넷 연결이 없습니다.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">와이파이를 켜주세요.</string>
+    <string name="application_network_status_wifi_disabled_resolution">와이파이를 켜거나 모바일 인터넷 연결을 활성화해 주세요.</string>
+    <string name="application_not_connected">보안 연결 진행 중…</string>
+    <string name="application_ok">확인</string>
+    <string name="application_operation_failure">작업 실패</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">보류 중</string>
+    <string name="show_contact_view_revoked">삭제됨</string>
+
     <string name="deleted_account_view_warning">주목‼️</string>
-    <string name="streaming_audio_view_error_message">오류가 발생했습니다. 다시 시도해 주세요.</string>
     <string name="edit_contact_view_message">이 연락처는 더 이상 귀하에게 연락할 수 없습니다.</string>
+    <string name="streaming_audio_view_error_message">오류가 발생했습니다. 다시 시도해 주세요.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">요청이 만료되었습니다. 사이트로 돌아가서 다시 시작해 주세요.</string>
+    <string name="authenticator_view_authentication">인증</string>
+    <string name="authenticator_view_authentication_application">애플리케이션을 통한 인증</string>
+    <string name="authenticator_view_enter_code_message">제공된 코드를 입력하여 요청을 수락하세요.</string>
+    <string name="authenticator_view_mini_code_message">사이트에 이 \'미니 코드(Mini-Code)\'를 입력하여 해당 사이트와 기기를 연결(페어링)하세요. 이렇게 하면 향후 해당 사이트에 접속할 때 인증 수단으로 사용됩니다.</string>
+    <string name="authenticator_view_pairing_request">연결(페어링) 요청</string>
+    <string name="authenticator_view_paired_sites">연동된 사이트</string>
+    <string name="authenticator_view_pairing_request_message">%1$s에서 향후 접속 시 사용자 인증을 위해 귀하의 기기와 연결(페어링)하고자 합니다.</string>
+    <string name="authenticator_view_authenticate_message">%1$s에서 인증을 요청하고 있습니다. 본인이 직접 요청한 경우에만 수락하세요.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">구독 시작일</string>
+    <string name="subscription_view_date_expiration">만료일</string>
+    <string name="subscription_view_renewal">자동 갱신</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">외부</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">소스</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">현재 사용 중인 기기와 연결된 앱 스토어가 아닌, 다른 앱 스토어를 통해 구독이 자동으로 갱신되도록 설정되어 있습니다.</string>
+    <string name="subscription_view_origin_warning_part_2">구독 만료일 이전에 기존 앱 스토어에서 자동 갱신을 취소하고, 새로운 앱 스토어를 통해 다시 구독하시는 것을 강력히 권장합니다.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">갱신: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">내 구독 관리</string>
+    <string name="in_app_subscription_view_subscription_title">신청</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">현재 구독</string>
+    <string name="contacts_view_title">콘택트</string>
 </resources>

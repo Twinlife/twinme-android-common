@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Wstecz</string>
-    <string name="application_confirm">Potwierdzać</string>
-    <string name="application_later">Później</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Anuluj</string>
+    <string name="application_confirm">Potwierdzać</string>
+    <string name="application_connected">Bezpieczne połączenie włączone.</string>
+    <string name="application_connection_status_no_network">Brak dostępu do internetu.</string>
+    <string name="application_connection_status_no_network_message">Sprawdź połączenie sieciowe.</string>
+    <string name="application_connection_status_no_services">Brak dostępu do usługi.</string>
+    <string name="application_connection_status_no_services_message">Spróbuj użyć VPN.</string>
+    <string name="application_info">Info</string>
+    <string name="application_later">Później</string>
+    <string name="application_network_status_airplane_message">Tryb samolotowy jest włączony.</string>
+    <string name="application_network_status_airplane_resolution">Wyłącz tryb samolotowy i połącz się z siecią Wi-Fi lub komórkową.</string>
+    <string name="application_network_status_connected_resolution">Spróbuj połączyć się z inną siecią.</string>
+    <string name="application_network_status_connection_timeout">Nie można nawiązać połączenia internetowego.</string>
+    <string name="application_network_status_no_internet">Brak połączenia z internetem.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi jest wyłączone.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi jest wyłączone i nie ma mobilnego połączenia z Internetem.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Włącz Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Włącz Wi-Fi lub aktywuj mobilne połączenie internetowe.</string>
+    <string name="application_not_connected">Trwa bezpieczne połączenie…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Błąd operacji</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Nierozstrzygnięty</string>
+    <string name="show_contact_view_revoked">Usunięto</string>
+
     <string name="deleted_account_view_warning">Uwaga‼️</string>
-    <string name="streaming_audio_view_error_message">Wystąpił błąd. Proszę spróbuj ponownie.</string>
     <string name="edit_contact_view_message">Ten kontakt nie będzie już mógł się z Tobą skontaktować.</string>
+    <string name="streaming_audio_view_error_message">Wystąpił błąd. Proszę spróbuj ponownie.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">To żądanie wygasło. Wróć do witryny i zacznij od nowa.</string>
+    <string name="authenticator_view_authentication">Uwierzytelnianie</string>
+    <string name="authenticator_view_authentication_application">Uwierzytelnianie za pomocą aplikacji</string>
+    <string name="authenticator_view_enter_code_message">Wprowadź podany kod, aby zaakceptować żądanie.</string>
+    <string name="authenticator_view_mini_code_message">Wprowadź ten Mini-Code w witrynie, aby powiązać ją ze swoim urządzeniem. Powiązanie to będzie wykorzystywane do uwierzytelniania Twoich przyszłych połączeń z tą witryną.</string>
+    <string name="authenticator_view_pairing_request">Żądanie powiązania</string>
+    <string name="authenticator_view_paired_sites">Powiązane witryny</string>
+    <string name="authenticator_view_pairing_request_message">Serwis %1$s chce nawiązać powiązanie z Twoim urządzeniem, aby móc uwierzytelniać Cię podczas przyszłych połączeń.</string>
+    <string name="authenticator_view_authenticate_message">Serwis %1$s prosi o uwierzytelnienie. Zaakceptuj to żądanie tylko wtedy, gdy zostało ono zainicjowane przez Ciebie.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Data subskrypcji</string>
+    <string name="subscription_view_date_expiration">Data wygaśnięcia</string>
+    <string name="subscription_view_renewal">Automatyczne odnawianie</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Zewnętrzne</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Źródło</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Twoja subskrypcja jest skonfigurowana tak, aby odnawiała się automatycznie za pośrednictwem sklepu z aplikacjami innego niż ten, z którego korzystasz na swoim obecnym urządzeniu.</string>
+    <string name="subscription_view_origin_warning_part_2">Zdecydowanie zalecamy anulowanie odnawiania subskrypcji w pierwotnym sklepie przed upływem terminu jej ważności, a następnie ponowne zasubskrybowanie usługi za pośrednictwem nowego sklepu.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Odnowienie: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Zarządzaj moją subskrypcją</string>
+    <string name="in_app_subscription_view_subscription_title">Subskrypcja</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Aktualna subskrypcja</string>
+    <string name="contacts_view_title">Kontakty</string>
 </resources>

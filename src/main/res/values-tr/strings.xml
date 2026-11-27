@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Geri</string>
-    <string name="application_confirm">Onaylamak</string>
-    <string name="application_later">Sonra</string>
-    <string name="application_ok">Tamam</string>
     <string name="application_cancel">İptal et</string>
+    <string name="application_confirm">Onaylamak</string>
+    <string name="application_connected">Güvenli bağlantı etkinleştirildi.</string>
+    <string name="application_connection_status_no_network">İnternet erişimi yok.</string>
+    <string name="application_connection_status_no_network_message">Ağ bağlantınızı kontrol edin.</string>
+    <string name="application_connection_status_no_services">Servise erişim yok</string>
+    <string name="application_connection_status_no_services_message">VPN kullanmayı deneyin.</string>
+    <string name="application_info">Bilgi</string>
+    <string name="application_later">Sonra</string>
+    <string name="application_network_status_airplane_message">Uçak modu etkinleştirildi.</string>
+    <string name="application_network_status_airplane_resolution">Lütfen Uçak modunu devre dışı bırakın ve bir Wi-Fi veya mobil ağa bağlanın.</string>
+    <string name="application_network_status_connected_resolution">Başka bir ağa bağlanmayı deneyin.</string>
+    <string name="application_network_status_connection_timeout">İnternet bağlantısı kurulamıyor.</string>
+    <string name="application_network_status_no_internet">İnternet bağlantısı yok.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi devre dışı bırakılır.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi devre dışı ve mobil İnternet bağlantısı yok.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Lütfen Wi-Fi açın.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Lütfen Wi-Fi açın veya mobil İnternet bağlantısını etkinleştirin.</string>
+    <string name="application_not_connected">Güvenli bağlantı devam ediyor…</string>
+    <string name="application_ok">Tamam</string>
+    <string name="application_operation_failure">İşlem hatası</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">Devam etmekte</string>
+    <string name="show_contact_view_revoked">Silindi</string>
+
     <string name="deleted_account_view_warning">Dikkat‼️</string>
-    <string name="streaming_audio_view_error_message">Bir hata meydana geldi. Lütfen tekrar deneyin.</string>
     <string name="edit_contact_view_message">Bu kişi artık size ulaşamayacak.</string>
+    <string name="streaming_audio_view_error_message">Bir hata meydana geldi. Lütfen tekrar deneyin.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Bu istekin süresi dolmuş. Lütfen siteye geri dönün ve yeniden başlayın.</string>
+    <string name="authenticator_view_authentication">Kimlik doğrulama</string>
+    <string name="authenticator_view_authentication_application">Uygulama üzerinden kimlik doğrulama</string>
+    <string name="authenticator_view_enter_code_message">İsteği kabul etmek için size verilen kodu girin.</string>
+    <string name="authenticator_view_mini_code_message">Cihazınızla bir ilişki (eşleştirme) oluşturmak için sitede bu Mini-Code girin; bu eşleştirme, gelecekte söz konusu siteye yapacağınız bağlantılarda kimliğinizi doğrulamak için kullanılacaktır.</string>
+    <string name="authenticator_view_pairing_request">Eşleştirme isteği</string>
+    <string name="authenticator_view_paired_sites">Eşleştirilmiş siteler</string>
+    <string name="authenticator_view_pairing_request_message">%1$s, gelecekteki bağlantılarınızda kimliğinizi doğrulamak amacıyla cihazınızla eşleşmek istiyor.</string>
+    <string name="authenticator_view_authenticate_message">%1$s sizden kimlik doğrulaması yapmanızı istiyor. Bu isteği yalnızca siz başlattıysanız kabul edin.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Abonelik tarihi</string>
+    <string name="subscription_view_date_expiration">Bitiş tarihi</string>
+    <string name="subscription_view_renewal">Otomatik yenileme</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Harici</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Kaynak</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Aboneliğiniz, mevcut cihazınızla ilişkili olandan farklı bir uygulama mağazası üzerinden otomatik olarak yenilenecek şekilde ayarlanmıştır.</string>
+    <string name="subscription_view_origin_warning_part_2">Abonelik süresi dolmadan önce, yenileme işlemini orijinal uygulama mağazası üzerinden iptal etmeniz ve yeni uygulama mağazası aracılığıyla yeniden abone olmanız şiddetle tavsiye edilir.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Yenileme : %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Aboneliğimi yönet</string>
+    <string name="in_app_subscription_view_subscription_title">abonelik</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Mevcut abonelik</string>
+    <string name="contacts_view_title">İletişim</string>
 </resources>

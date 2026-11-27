@@ -1,11 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="application_back">Назад</string>
-    <string name="application_confirm">Подтверждать</string>
-    <string name="application_later">Потом</string>
-    <string name="application_ok">OK</string>
     <string name="application_cancel">Отмена</string>
+    <string name="application_confirm">Подтверждать</string>
+    <string name="application_connected">Безопасное соединение включено.</string>
+    <string name="application_connection_status_no_network">Нет доступа в Интернет.</string>
+    <string name="application_connection_status_no_network_message">Проверьте сетевое соединение.</string>
+    <string name="application_connection_status_no_services">Нет доступа к сервису.</string>
+    <string name="application_connection_status_no_services_message">Попробуйте использовать VPN.</string>
+    <string name="application_info">Данные</string>
+    <string name="application_later">Потом</string>
+    <string name="application_network_status_airplane_message">Режим полета включен.</string>
+    <string name="application_network_status_airplane_resolution">Пожалуйста, отключите режим полета и подключитесь к Wi-Fi или мобильной сети.</string>
+    <string name="application_network_status_connected_resolution">Попробуйте подключиться к другой сети.</string>
+    <string name="application_network_status_connection_timeout">Не удается установить подключение к интернету.</string>
+    <string name="application_network_status_no_internet">Отсутствует подключение к сети.</string>
+    <string name="application_network_status_wifi_disabled">Wi-Fi выключен.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi отключен, и отсутствует подключение к мобильному интернету.</string>
+    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Пожалуйста, включите Wi-Fi.</string>
+    <string name="application_network_status_wifi_disabled_resolution">Пожалуйста, включите Wi-Fi или активируйте мобильный доступ в интернет.</string>
+    <string name="application_not_connected">Выполняется безопасное соединение…</string>
+    <string name="application_ok">OK</string>
+    <string name="application_operation_failure">Не удалось выполнить операцию</string>
+
+    <!-- ShowContactActivity -->
+    <string name="show_contact_view_pending">В ходе выполнения</string>
+    <string name="show_contact_view_revoked">Удалён</string>
+
     <string name="deleted_account_view_warning">Внимание‼️</string>
-    <string name="streaming_audio_view_error_message">Произошла ошибка. Пожалуйста, попробуйте еще раз.</string>
     <string name="edit_contact_view_message">Этот контакт больше не сможет с вами связаться.</string>
+    <string name="streaming_audio_view_error_message">Произошла ошибка. Пожалуйста, попробуйте еще раз.</string>
+
+    <!-- AuthenticatorActivity -->
+    <string name="authenticator_view_deadline_request_message">Срок действия этого запроса истек. Пожалуйста, вернитесь на сайт и начните заново.</string>
+    <string name="authenticator_view_authentication">Аутентификация</string>
+    <string name="authenticator_view_authentication_application">Аутентификация через приложение</string>
+    <string name="authenticator_view_enter_code_message">Введите указанный код, чтобы принять запрос.</string>
+    <string name="authenticator_view_mini_code_message">Введите этот Mini-Code на сайте, чтобы установить связь с вашим устройством (выполнить сопряжение). В дальнейшем эта связь будет использоваться для вашей аутентификации при посещении данного сайта.</string>
+    <string name="authenticator_view_pairing_request">Запрос на сопряжение</string>
+    <string name="authenticator_view_paired_sites">Связанные сайты</string>
+    <string name="authenticator_view_pairing_request_message">Сайт «%1$s» хочет установить связь с вашим устройством для вашей аутентификации при последующих посещениях.</string>
+    <string name="authenticator_view_authenticate_message">Сайт «%1$s» запрашивает аутентификацию. Принимайте этот запрос, только если вы сами его инициировали.</string>
+
+    <!-- SubscriptionActivity -->
+    <string name="subscription_view_date_subscription">Дата оформления подписки</string>
+    <string name="subscription_view_date_expiration">Дата окончания срока действия</string>
+    <string name="subscription_view_renewal">Автоматическое продление</string>
+    <string name="subscription_view_origin_google">Google</string>
+    <string name="subscription_view_origin_extern">Внешний</string>
+    <string name="subscription_view_origin_apple">Apple</string>
+    <string name="subscription_view_origin">Источник</string>
+    <string name="subscription_view_origin_huawei">Huawei</string>
+    <string name="subscription_view_origin_warning_part_1">Ваша подписка настроена на автоматическое продление через магазин приложений, отличный от того, который привязан к вашему текущему устройству.</string>
+    <string name="subscription_view_origin_warning_part_2">Настоятельно рекомендуется отменить продление в исходном магазине приложений до даты окончания срока действия подписки, а затем оформить новую подписку через другой магазин приложений.</string>
+
+    <!-- InAppSubscriptionActivity -->
+    <string name="in_app_subscription_view_expiration_message">Продление: %1$s</string>
+    <string name="in_app_subscription_view_manage_subscription">Управлять моей подпиской</string>
+    <string name="in_app_subscription_view_subscription_title">Подписка</string>
+    <string name="in_app_subscription_view_subscribe_in_progress">Текущая подписка</string>
+    <string name="contacts_view_title">Контакты</string>
 </resources>

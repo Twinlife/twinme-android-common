@@ -58,7 +58,11 @@ public class TwinmeFirebaseMessagingService extends FirebaseMessagingService {
                 if (notificationContent != null) {
                     // Start the PeerService as a foreground service to keep the application running
                     // until we get the messages or the incoming call connection.
-                    PeerService.startService(context, message.getPriority(), message.getSentTime());
+                    int priority = message.getPriority();
+                    if (priority < 0) {
+                        priority = 0;
+                    }
+                    PeerService.startService(context, priority, message.getSentTime());
                 }
             }
         } finally {
