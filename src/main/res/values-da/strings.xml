@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Denne anmodning er udløbet. Vend venligst tilbage til siden, og start forfra.</string>
     <string name="authenticator_view_authentication">Godkendelse</string>
     <string name="authenticator_view_authentication_application">Godkendelse via applikationen</string>
+    <string name="authenticator_view_empty_message">Der er ingen tjenester knyttet til denne applikation på denne enhed.</string>
     <string name="authenticator_view_enter_code_message">Indtast den angivne kode for at acceptere anmodningen.</string>
     <string name="authenticator_view_mini_code_message">Indtast denne Mini-Code på webstedet for at oprette en relation til din enhed (parring), som vil blive brugt til at godkende dine fremtidige forbindelser til webstedet.</string>
     <string name="authenticator_view_pairing_request">Anmodning om parring</string>
     <string name="authenticator_view_paired_sites">Parrede websteder</string>
+    <string name="authenticator_view_delete_message">Er du sikker på, at du vil fjerne %1$s fra de tjenester, der er parret med applikationen på denne enhed?</string>
     <string name="authenticator_view_pairing_request_message">%1$s ønsker at oprette forbindelse (parre) med din enhed for at kunne godkende dig ved fremtidige forbindelser.</string>
     <string name="authenticator_view_authenticate_message">%1$s anmoder om godkendelse. Acceptér kun denne anmodning, hvis det er dig, der har igangsat den.</string>
 

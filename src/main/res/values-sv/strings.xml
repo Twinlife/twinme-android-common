@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Denna begäran har löpt ut. Gå tillbaka till webbplatsen och börja om.</string>
     <string name="authenticator_view_authentication">Autentisering</string>
     <string name="authenticator_view_authentication_application">Autentisering via applikationen</string>
+    <string name="authenticator_view_empty_message">Inga tjänster är kopplade till denna applikation på den här enheten.</string>
     <string name="authenticator_view_enter_code_message">Ange den angivna koden för att godkänna förfrågan.</string>
     <string name="authenticator_view_mini_code_message">Ange denna Mini-Code på webbplatsen för att skapa en koppling till din enhet (parkoppling), vilket kommer att användas för att autentisera dina framtida anslutningar till webbplatsen.</string>
     <string name="authenticator_view_pairing_request">Förfrågan om parkoppling</string>
     <string name="authenticator_view_paired_sites">Kopplade webbplatser</string>
+    <string name="authenticator_view_delete_message">Är du säker på att du vill ta bort %1$s från de tjänster som är parkopplade med applikationen på den här enheten?</string>
     <string name="authenticator_view_pairing_request_message">%1$s vill parkopplas med din enhet för att kunna autentisera dig vid framtida anslutningar.</string>
     <string name="authenticator_view_authenticate_message">%1$s ber dig att autentisera dig. Godkänn endast denna förfrågan om det är du som har initierat den.</string>
 

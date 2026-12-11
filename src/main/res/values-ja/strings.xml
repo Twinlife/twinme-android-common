@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">このリクエストの有効期限が切れています。サイトに戻って、最初からやり直してください。</string>
     <string name="authenticator_view_authentication">認証</string>
     <string name="authenticator_view_authentication_application">アプリケーション経由の認証</string>
+    <string name="authenticator_view_empty_message">このデバイス上の本アプリケーションには、関連付けられたサービスはありません。</string>
     <string name="authenticator_view_enter_code_message">提示されたコードを入力して、この要求を承認してください。</string>
     <string name="authenticator_view_mini_code_message">サイト上でこのミニコードを入力して、お使いのデバイスとの関連付け（ペアリング）を行ってください。これにより、今後そのサイトに接続する際の認証が可能になります。</string>
     <string name="authenticator_view_pairing_request">ペアリングの要求</string>
     <string name="authenticator_view_paired_sites">ペアリング済みサイト</string>
+    <string name="authenticator_view_delete_message">このデバイス上のアプリケーションとペアリングされているサービスから、%1$s を削除してもよろしいですか？</string>
     <string name="authenticator_view_pairing_request_message">%1$s が、今後の接続時にあなたを認証するため、お使いのデバイスとのペアリングを求めています。</string>
     <string name="authenticator_view_authenticate_message">%1$s が認証を求めています。ご自身で操作を開始した場合にのみ、この要求を承認してください。</string>
 

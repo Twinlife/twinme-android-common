@@ -21,6 +21,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 
 import org.twinlife.twinme.android.R;
 
@@ -36,11 +37,21 @@ public class NetworkStatus {
     private boolean mIsMobileConnected = false;
     private boolean mIsConnecting = false;
 
+    @StringRes
+    private final int mConnectedNoInternetMessage;
     private int mMessage;
     private int mResolution;
 
     @Nullable
     private ConnectivityManager.NetworkCallback mNetworkCallback = null;
+
+    public NetworkStatus() {
+        this(R.string.application_network_status_no_internet);
+    }
+
+    public NetworkStatus(@StringRes int connectedNoInternetMessage) {
+        mConnectedNoInternetMessage = connectedNoInternetMessage;
+    }
 
     public void startMonitoring(@NonNull Context context, @NonNull NetworkStatusListener listener) {
         if (DEBUG) {
@@ -143,8 +154,7 @@ public class NetworkStatus {
         }
 
         if (isConnected()) {
-            mMessage = context.getResources().getIdentifier("application_network_status_connected_no_internet",
-                    "string", context.getPackageName());
+            mMessage = mConnectedNoInternetMessage;
             mResolution = R.string.application_network_status_connected_resolution;
         } else if (mIsConnecting) {
             mMessage = R.string.application_network_status_connection_timeout;

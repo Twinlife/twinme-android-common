@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Ovaj je zahtjev istekao. Molimo vratite se na stranicu i pokušajte ponovno.</string>
     <string name="authenticator_view_authentication">Autentifikacija</string>
     <string name="authenticator_view_authentication_application">Autentifikacija putem aplikacije</string>
+    <string name="authenticator_view_empty_message">S ovom aplikacijom na ovom uređaju nisu povezane nikakve usluge.</string>
     <string name="authenticator_view_enter_code_message">Unesite navedeni kod kako biste prihvatili zahtjev.</string>
     <string name="authenticator_view_mini_code_message">Unesite ovaj Mini-Code na stranici kako biste uspostavili vezu sa svojim uređajem (uparivanje), što će se koristiti za autentifikaciju vaših budućih pristupa toj stranici.</string>
     <string name="authenticator_view_pairing_request">Zahtjev za uparivanje</string>
     <string name="authenticator_view_paired_sites">Povezane stranice</string>
+    <string name="authenticator_view_delete_message">Jeste li sigurni da želite ukloniti %1$s iz usluga uparenih s aplikacijom na ovom uređaju?</string>
     <string name="authenticator_view_pairing_request_message">%1$s želi se upariti s vašim uređajem kako bi vas autentificirao prilikom budućih pristupa.</string>
     <string name="authenticator_view_authenticate_message">%1$s traži od vas autentifikaciju. Prihvatite ovaj zahtjev samo ako ste ga vi pokrenuli.</string>
 

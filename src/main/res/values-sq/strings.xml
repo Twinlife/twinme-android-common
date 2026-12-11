@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Kjo kërkesë ka skaduar. Ju lutemi, kthehuni në faqe dhe filloni nga e para.</string>
     <string name="authenticator_view_authentication">Autentifikimi</string>
     <string name="authenticator_view_authentication_application">Autentifikimi përmes aplikacionit</string>
+    <string name="authenticator_view_empty_message">Nuk ka shërbime të lidhura me këtë aplikacion në këtë pajisje.</string>
     <string name="authenticator_view_enter_code_message">Vendoseni kodin e dhënë për ta pranuar kërkesën.</string>
     <string name="authenticator_view_mini_code_message">Vendoseni këtë Mini-Code në faqe për të krijuar një lidhje me pajisjen tuaj (çiftim), e cila do të përdoret për të autentifikuar lidhjet tuaja të ardhshme me faqen.</string>
     <string name="authenticator_view_pairing_request">Kërkesë për çiftim</string>
     <string name="authenticator_view_paired_sites">Faqet e lidhura</string>
+    <string name="authenticator_view_delete_message">A jeni i sigurt që dëshironi ta hiqni %1$s nga shërbimet e lidhura me aplikacionin në këtë pajisje?</string>
     <string name="authenticator_view_pairing_request_message">%1$s dëshiron të çiftohet me pajisjen tuaj për t\'ju autentifikuar gjatë lidhjeve të ardhshme.</string>
     <string name="authenticator_view_authenticate_message">%1$s po kërkon që të autentifikoheni. Pranojeni këtë kërkesë vetëm nëse e keni iniciuar ju.</string>
 

@@ -17,6 +17,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import androidx.annotation.GuardedBy;
@@ -27,6 +28,7 @@ import androidx.annotation.UiThread;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
+import androidx.media3.common.PlaybackException;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -55,6 +57,13 @@ public class AudioRecorder {
     private static final String LOG_TAG = "AudioRecorder";
 
     private static final int TIMER_REFRESH_RATE = 100; //ms
+    // Limit when looking for the root cause of an exception: a cause chain can be cyclic.
+    private static final int MAX_CAUSE_DEPTH = 8;
+    // Highest bit used to report the missing segments in a long.
+    private static final int MAX_MISSING_SEGMENT_BIT = 62;
+    // State of the cache directory reported with an error.
+    private static final int CACHE_DIR_EXISTS = 1;
+    private static final int CACHE_DIR_WRITABLE = 2;
 
     public enum ErrorCode {
         MEDIA_RECORDER_ERROR,
@@ -69,7 +78,14 @@ public class AudioRecorder {
         MEDIA_RECORDER_START_ERROR,
         // MediaRecorder.start() refused (IllegalStateException) while a phone call or another recording
         // holds the microphone: expected, not reported as an assertion.
-        MICROPHONE_BUSY;
+        MICROPHONE_BUSY,
+        // No segment can be sent and the file of at least one of them no longer exists: unlike EMPTY_FILE
+        // (nothing was recorded), a recording is lost.
+        MISSING_FILE,
+        // Missing or empty segments were dropped and the recording is sent with the other segments:
+        // reported as an assertion with onSegmentsDropped(), not as an error.
+        DROPPED_SEGMENTS;
+        // New error codes must be added at the end: the ordinal is reported with the assertions.
 
         private static final Map<org.twinlife.twinlife.ErrorCode, ErrorCode> ERROR_CODES_MAPPING = Map.of(
                 org.twinlife.twinlife.ErrorCode.NO_STORAGE_SPACE, ErrorCode.NO_STORAGE_SPACE,
@@ -90,10 +106,20 @@ public class AudioRecorder {
         void onPlaybackStopped();
 
         /**
-         * @param values the assertion values (error code, exception class, segment count and length,
-         *               MediaRecorder what/extra codes) to report with the exception.
+         * @param values the assertion values (error code, exception class, segments state, recording times,
+         *               cache state, MediaRecorder what/extra codes, Transformer error codes) to report with
+         *               the exception.
          */
         void onRecordingError(@NonNull ErrorCode errorCode, @NonNull AssertPoint.Values values, @Nullable Exception exception);
+
+        /**
+         * Called when missing or empty segments were dropped to send the recording: this is not an error,
+         * the recording continues with the other segments and onRecordingReady() follows.
+         *
+         * @param values the assertion values to report with the exception: the number of segments kept
+         *               followed by the same values as onRecordingError().
+         */
+        void onSegmentsDropped(@NonNull AssertPoint.Values values, @NonNull Exception exception);
 
         void onTimerUpdated(long duration, int amplitude);
 
@@ -124,7 +150,7 @@ public class AudioRecorder {
             }
 
             if (!mExecutor.isShutdown()) {
-                mExecutor.execute(() -> handleError(ErrorCode.TRANSFORMER_ERROR, exportException));
+                mExecutor.execute(() -> handleTransformerError(exportException));
             }
             release();
         }
@@ -291,6 +317,9 @@ public class AudioRecorder {
     @GuardedBy("this")
     private boolean mReleased = false;
     private long mRecordingTotalTime = 0;
+    // SystemClock.elapsedRealtime() when the first segment started, 0 if no segment was started.
+    @GuardedBy("this")
+    private long mFirstStartTime = 0;
 
     @Nullable
     private Player mPlayer = null;
@@ -445,6 +474,9 @@ public class AudioRecorder {
             if (!released) {
                 mRecorder = recorder;
                 mIsRecording = true;
+                if (mFirstStartTime == 0) {
+                    mFirstStartTime = SystemClock.elapsedRealtime();
+                }
             }
         }
 
@@ -526,14 +558,34 @@ public class AudioRecorder {
             return;
         }
 
-        if (audioSegments.size() == 1) {
-            File segment = audioSegments.get(0);
-
-            if (!segment.exists() || segment.length() == 0) {
-                handleError(ErrorCode.EMPTY_FILE, new Exception("Lone segment is empty"));
-                mMainThreadHandler.post(() -> mListener.onRecordingReady(null));
-                return;
+        // A single missing or empty segment makes the merge fail and the whole recording is lost:
+        // drop these segments and send the recording with the others.
+        final List<File> usableSegments = new ArrayList<>();
+        boolean missingSegment = false;
+        for (File segment : audioSegments) {
+            if (!segment.exists()) {
+                missingSegment = true;
+            } else if (segment.length() > 0) {
+                usableSegments.add(segment);
             }
+        }
+
+        if (usableSegments.isEmpty()) {
+            if (missingSegment) {
+                handleError(ErrorCode.MISSING_FILE, new Exception("Segments are missing"));
+            } else {
+                handleError(ErrorCode.EMPTY_FILE, new Exception("Segments are empty"));
+            }
+            mMainThreadHandler.post(() -> mListener.onRecordingReady(null));
+            return;
+        }
+
+        if (usableSegments.size() < audioSegments.size()) {
+            reportDroppedSegments(usableSegments.size());
+        }
+
+        if (usableSegments.size() == 1) {
+            File segment = usableSegments.get(0);
 
             File output;
 
@@ -560,12 +612,11 @@ public class AudioRecorder {
 
         mMainThreadHandler.post(mListener::onRecordingProcessing);
 
-        concatenateSegments();
+        concatenateSegments(usableSegments);
     }
 
     @OptIn(markerClass = UnstableApi.class)
-    private void concatenateSegments() {
-        List<File> segments = getAudioSegments();
+    private void concatenateSegments(@NonNull List<File> segments) {
         if (DEBUG) {
             Log.d(LOG_TAG, "concatenateSegments, " + segments.size() + " segments");
         }
@@ -780,10 +831,53 @@ public class AudioRecorder {
     /**
      * Report the error to the listener with the original exception (its class name and stack trace are
      * what the assertion serializer sends: a wrapper exception would hide them) and the segment state
-     * as assertion values, since strings are never sent with assertions.
+     * as assertion values (see putErrorValues()), since strings are never sent with assertions.
      */
     private void handleError(@NonNull ErrorCode errorCode, @Nullable Exception exception, @NonNull AssertPoint.Values values) {
         Log.e(LOG_TAG, "Recording error: " + errorCode + " " + buildSegmentInfo(), exception);
+
+        putErrorValues(errorCode, exception, values);
+
+        mMainThreadHandler.post(() -> mListener.onRecordingError(errorCode, values, exception));
+    }
+
+    /**
+     * Report that missing or empty segments were dropped: the recording is sent with the other segments.
+     * The assertion is kept to know how often, and in which conditions, the segment files disappear.
+     * <p>
+     * The values contain the number of segments kept (length), followed by the values of putErrorValues()
+     * which describe every segment, the dropped ones included.
+     */
+    private void reportDroppedSegments(int keptSegments) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "reportDroppedSegments: keptSegments=" + keptSegments + " " + buildSegmentInfo());
+        }
+
+        final Exception exception = new Exception("Segments dropped");
+        final AssertPoint.Values values = new AssertPoint.Values().putLength(keptSegments);
+        putErrorValues(ErrorCode.DROPPED_SEGMENTS, exception, values);
+
+        mMainThreadHandler.post(() -> mListener.onSegmentsDropped(values, exception));
+    }
+
+    /**
+     * Add the values reported with an error: the values given by the caller are followed by, in this order:
+     * - the error code,
+     * - class: the exception class, when there is one,
+     * - length: the number of segments,
+     * - only when there is a segment:
+     *   - length: the size of the last segment, -1 if its file is missing,
+     *   - long: the segments whose file is missing, as a bitmask (bit 0 = first segment, the segments
+     *     after the 62nd share the bit 62), 0 if no file is missing,
+     *   - length: the size of the smallest segment, -1 if every file is missing,
+     * - length: the seconds elapsed since the first segment started, -1 if no segment was started,
+     * - length: the seconds recorded: the difference with the previous value is the time spent paused,
+     * - the state of the cache directory (see putCacheState()).
+     */
+    private void putErrorValues(@NonNull ErrorCode errorCode, @Nullable Exception exception, @NonNull AssertPoint.Values values) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "putErrorValues: errorCode=" + errorCode);
+        }
 
         values.put(errorCode);
         if (exception != null) {
@@ -795,9 +889,35 @@ public class AudioRecorder {
         if (!segments.isEmpty()) {
             File lastSegment = segments.get(segments.size() - 1);
             values.putLength(lastSegment.exists() ? lastSegment.length() : -1);
+
+            // A failure to merge the segments can be caused by any segment, not only the last one.
+            long missingSegments = 0;
+            long smallestSegment = -1;
+            for (int i = 0; i < segments.size(); i++) {
+                final File segment = segments.get(i);
+                if (!segment.exists()) {
+                    missingSegments |= 1L << Math.min(i, MAX_MISSING_SEGMENT_BIT);
+                } else {
+                    final long length = segment.length();
+                    if (smallestSegment < 0 || length < smallestSegment) {
+                        smallestSegment = length;
+                    }
+                }
+            }
+            values.put(missingSegments);
+            values.putLength(smallestSegment);
         }
 
-        mMainThreadHandler.post(() -> mListener.onRecordingError(errorCode, values, exception));
+        // A segment that disappears after a long pause points to a time-based deletion of the cache files.
+        final long firstStartTime;
+        final long recordingTotalTime;
+        synchronized (this) {
+            firstStartTime = mFirstStartTime;
+            recordingTotalTime = mRecordingTotalTime;
+        }
+        values.putLength(firstStartTime == 0 ? -1 : (SystemClock.elapsedRealtime() - firstStartTime) / 1000);
+        values.putLength(recordingTotalTime / 1000);
+        putCacheState(values);
     }
 
     /**
@@ -891,6 +1011,73 @@ public class AudioRecorder {
             }
         }
         return mask;
+    }
+
+    /**
+     * Report a Transformer failure while merging the segments.
+     * <p>
+     * The Transformer reads the segments with an internal player and reports its errors as an ExportException
+     * whose error code is ERROR_CODE_UNSPECIFIED when the player error has no equivalent (container parsing
+     * errors for example): the player error code and the root cause tell why a segment cannot be read.
+     * <p>
+     * The values contain, in this order:
+     * - marker: the ExportException error code,
+     * - marker: the PlaybackException error code when the internal player failed, -1 otherwise,
+     * - class: the root cause of the ExportException, when there is one.
+     */
+    @OptIn(markerClass = UnstableApi.class)
+    private void handleTransformerError(@NonNull ExportException exportException) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "handleTransformerError: exportException=" + exportException);
+        }
+
+        int playbackErrorCode = -1;
+        Throwable rootCause = null;
+        Throwable cause = exportException.getCause();
+        for (int depth = 0; cause != null && depth < MAX_CAUSE_DEPTH; depth++) {
+            if (playbackErrorCode < 0 && cause instanceof PlaybackException) {
+                playbackErrorCode = ((PlaybackException) cause).errorCode;
+            }
+            rootCause = cause;
+            cause = cause.getCause();
+        }
+
+        final AssertPoint.Values values = new AssertPoint.Values()
+                .putMarker(exportException.errorCode)
+                .putMarker(playbackErrorCode);
+        if (rootCause != null) {
+            values.put(rootCause.getClass());
+        }
+
+        handleError(ErrorCode.TRANSFORMER_ERROR, exportException, values);
+    }
+
+    /**
+     * Add the state of the cache directory, where the segments and the recording are written:
+     * - length: the space available in bytes, -1 if unknown,
+     * - marker: 1 = the directory exists, 2 = it is writable (3 is the normal state), -1 if unknown.
+     * <p>
+     * A failure to create a segment with plenty of space available is a directory problem.
+     */
+    private void putCacheState(@NonNull AssertPoint.Values values) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "putCacheState");
+        }
+
+        long freeSpace = -1;
+        int state = -1;
+        try {
+            final File cacheDir = mContext.getCacheDir();
+            state = (cacheDir.exists() ? CACHE_DIR_EXISTS : 0) | (cacheDir.canWrite() ? CACHE_DIR_WRITABLE : 0);
+            freeSpace = Utils.getDiskSpace(cacheDir);
+        } catch (Exception exception) {
+            if (DEBUG) {
+                Log.e(LOG_TAG, "cannot get the cache state", exception);
+            }
+        }
+
+        values.putLength(freeSpace);
+        values.putMarker(state);
     }
 
     @NonNull

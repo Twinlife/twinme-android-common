@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">This request has expired. Please return to the site to start over.</string>
     <string name="authenticator_view_authentication">Authentication</string>
     <string name="authenticator_view_authentication_application">Authentication via the application</string>
+    <string name="authenticator_view_empty_message">No services are paired with this application on this device.</string>
     <string name="authenticator_view_enter_code_message">Enter the provided code to accept the request.</string>
     <string name="authenticator_view_mini_code_message">Enter this Mini-Code on the site to create a relationship with your device (pairing), which will be used to authenticate your future connections to the site.</string>
     <string name="authenticator_view_pairing_request">Pairing request</string>
     <string name="authenticator_view_paired_sites">Paired sites</string>
+    <string name="authenticator_view_delete_message">Are you sure you want to remove %1$s from the services paired with the application on this device?</string>
     <string name="authenticator_view_pairing_request_message">%1$s would like to pair with your device to authenticate you during future connections.</string>
     <string name="authenticator_view_authenticate_message">%1$s is asking you to authenticate. Only accept this request if you initiated it.</string>
 

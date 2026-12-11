@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Yêu cầu này đã hết hạn. Vui lòng quay lại trang web và bắt đầu lại.</string>
     <string name="authenticator_view_authentication">Xác thực</string>
     <string name="authenticator_view_authentication_application">Xác thực thông qua ứng dụng</string>
+    <string name="authenticator_view_empty_message">Không có dịch vụ nào được liên kết với ứng dụng này trên thiết bị này.</string>
     <string name="authenticator_view_enter_code_message">Hãy nhập mã được cung cấp để chấp nhận yêu cầu.</string>
     <string name="authenticator_view_mini_code_message">Hãy nhập Mini-Code này trên trang web để thiết lập liên kết với thiết bị của bạn (ghép nối); liên kết này sẽ được sử dụng để xác thực các lần truy cập của bạn vào trang web đó trong tương lai.</string>
     <string name="authenticator_view_pairing_request">Yêu cầu ghép nối</string>
     <string name="authenticator_view_paired_sites">Các trang web đã ghép nối</string>
+    <string name="authenticator_view_delete_message">Bạn có chắc chắn muốn xóa %1$s khỏi các dịch vụ liên kết với ứng dụng trên thiết bị này không?</string>
     <string name="authenticator_view_pairing_request_message">%1$s muốn ghép nối với thiết bị của bạn để xác thực danh tính của bạn trong các lần truy cập sau này.</string>
     <string name="authenticator_view_authenticate_message">%1$s đang yêu cầu bạn xác thực. Chỉ chấp nhận yêu cầu này nếu chính bạn là người khởi tạo nó.</string>
 

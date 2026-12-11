@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Tämä pyyntö on vanhentunut. Palaa sivustolle ja aloita alusta.</string>
     <string name="authenticator_view_authentication">Tunnistautuminen</string>
     <string name="authenticator_view_authentication_application">Tunnistautuminen sovelluksen kautta</string>
+    <string name="authenticator_view_empty_message">Tähän sovellukseen ei ole liitetty palveluita tässä laitteessa.</string>
     <string name="authenticator_view_enter_code_message">Hyväksy pyyntö syöttämällä annettu koodi.</string>
     <string name="authenticator_view_mini_code_message">Syötä tämä Mini-Code sivustolla muodostaaksesi yhteyden laitteesi ja sivuston välille (laiteparin muodostaminen). Tätä yhteyttä käytetään tunnistautumiseen, kun vierailet sivustolla jatkossa.</string>
     <string name="authenticator_view_pairing_request">Laiteparipyyntö</string>
     <string name="authenticator_view_paired_sites">Yhdistetyt sivustot</string>
+    <string name="authenticator_view_delete_message">Oletko varma, että haluat poistaa kohteen %1$s palveluista, jotka on yhdistetty sovellukseen tällä laitteella?</string>
     <string name="authenticator_view_pairing_request_message">%1$s haluaa muodostaa laiteparin laitteesi kanssa, jotta voit tunnistautua tulevien yhteyksien aikana.</string>
     <string name="authenticator_view_authenticate_message">%1$s pyytää sinua tunnistautumaan. Hyväksy pyyntö vain, jos olet itse käynnistänyt sen.</string>
 

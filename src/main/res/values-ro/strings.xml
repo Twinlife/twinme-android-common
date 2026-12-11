@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Această solicitare a expirat. Te rugăm să revii pe site și să reiei procesul.</string>
     <string name="authenticator_view_authentication">Autentificare</string>
     <string name="authenticator_view_authentication_application">Autentificare prin intermediul aplicației</string>
+    <string name="authenticator_view_empty_message">Nu există servicii asociate cu această aplicație pe acest dispozitiv.</string>
     <string name="authenticator_view_enter_code_message">Introduceți codul furnizat pentru a accepta solicitarea.</string>
     <string name="authenticator_view_mini_code_message">Introduceți acest Mini-Code pe site pentru a stabili o legătură cu dispozitivul dumneavoastră (asociere), care va fi utilizată pentru a vă autentifica la conectările ulterioare pe site.</string>
     <string name="authenticator_view_pairing_request">Solicitare de asociere</string>
     <string name="authenticator_view_paired_sites">Site-uri asociate</string>
+    <string name="authenticator_view_delete_message">Ești sigur că vrei să elimini %1$s din serviciile asociate cu aplicația de pe acest dispozitiv?</string>
     <string name="authenticator_view_pairing_request_message">%1$s dorește să se asocieze cu dispozitivul dumneavoastră pentru a vă autentifica la conectările viitoare.</string>
     <string name="authenticator_view_authenticate_message">%1$s vă solicită autentificarea. Acceptați această cerere doar dacă dumneavoastră ați inițiat-o.</string>
 

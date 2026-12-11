@@ -46,7 +46,7 @@ public class HuaweiPushTokenManager {
             // only the HMS call runs on the dedicated thread, the consumer is called back on the main thread.
             final Handler handler = new Handler(Looper.getMainLooper());
             new Thread(() -> createTokenInternal(context,
-                    (error, token) -> handler.post(() -> consumer.onPushToken(error, token))), LOG_TAG).start();
+                    (error, token, failure) -> handler.post(() -> consumer.onPushToken(error, token, failure))), LOG_TAG).start();
         } else {
             createTokenInternal(context, consumer);
         }
@@ -89,16 +89,18 @@ public class HuaweiPushTokenManager {
             final String pushToken = HmsInstanceId.getInstance(context).getToken(context.getPackageName(), TOKEN_SCOPE);
             if (pushToken == null || pushToken.trim().isEmpty()) {
                 // HMS may return an empty token and deliver it later through HuaweiMessagingService.onNewToken().
-                consumer.onPushToken(PushTokenError.TOKEN_PENDING, null);
+                consumer.onPushToken(PushTokenError.TOKEN_PENDING, null, null);
                 return;
             }
 
-            consumer.onPushToken(PushTokenError.SUCCESS, pushToken);
+            consumer.onPushToken(PushTokenError.SUCCESS, pushToken, null);
         } catch (ApiException e) {
             if (Logger.ERROR) {
                 Log.e(LOG_TAG, "HMS error while getting token", e);
             }
-            consumer.onPushToken(toPushTokenError(e), null);
+            // The HMS status code tells the failure: it is reported with the assertion.
+            consumer.onPushToken(toPushTokenError(e), null,
+                    new ManagementService.PushTokenFailure(e.getClass(), null, e.getStatusCode(), 0));
         }
     }
 

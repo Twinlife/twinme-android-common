@@ -45,6 +45,11 @@ public class HuaweiMessagingService extends HmsMessageService {
             Log.d(LOG_TAG, "onNewToken: token=" + token);
         }
 
+        if (token == null || token.isEmpty()) {
+            Log.w(LOG_TAG, "got " + (token == null ? "null" : "empty") + " from HMS, ignoring");
+            return;
+        }
+
         Context context = getApplicationContext();
         TwinmeApplication twinmeApplication = TwinmeApplicationImpl.getInstance(context);
         if (twinmeApplication != null) {

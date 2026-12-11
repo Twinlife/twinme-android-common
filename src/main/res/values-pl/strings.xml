@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">To żądanie wygasło. Wróć do witryny i zacznij od nowa.</string>
     <string name="authenticator_view_authentication">Uwierzytelnianie</string>
     <string name="authenticator_view_authentication_application">Uwierzytelnianie za pomocą aplikacji</string>
+    <string name="authenticator_view_empty_message">Z tą aplikacją na tym urządzeniu nie są powiązane żadne usługi.</string>
     <string name="authenticator_view_enter_code_message">Wprowadź podany kod, aby zaakceptować żądanie.</string>
     <string name="authenticator_view_mini_code_message">Wprowadź ten Mini-Code w witrynie, aby powiązać ją ze swoim urządzeniem. Powiązanie to będzie wykorzystywane do uwierzytelniania Twoich przyszłych połączeń z tą witryną.</string>
     <string name="authenticator_view_pairing_request">Żądanie powiązania</string>
     <string name="authenticator_view_paired_sites">Powiązane witryny</string>
+    <string name="authenticator_view_delete_message">Czy na pewno chcesz usunąć %1$s z usług powiązanych z aplikacją na tym urządzeniu?</string>
     <string name="authenticator_view_pairing_request_message">Serwis %1$s chce nawiązać powiązanie z Twoim urządzeniem, aby móc uwierzytelniać Cię podczas przyszłych połączeń.</string>
     <string name="authenticator_view_authenticate_message">Serwis %1$s prosi o uwierzytelnienie. Zaakceptuj to żądanie tylko wtedy, gdy zostało ono zainicjowane przez Ciebie.</string>
 

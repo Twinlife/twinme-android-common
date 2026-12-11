@@ -13,7 +13,6 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.twinlife.twinlife.Consumer;
 import org.twinlife.twinlife.ErrorCode;
 import org.twinlife.twinlife.Filter;
 import org.twinlife.twinme.TwinmeContext;
@@ -43,6 +42,10 @@ public class AuthenticateService extends AbstractTwinmeService {
     private static final int CREATE_AUTHENTICATOR_DONE = 1 << 4;
     private static final int AUTHENTICATE = 1 << 5;
     private static final int AUTHENTICATE_DONE = 1 << 6;
+    private static final int DELETE_AUTHENTICATOR = 1 << 7;
+    private static final int DELETE_AUTHENTICATOR_DONE = 1 << 8;
+    private static final int GET_AUTHENTICATORS = 1 << 9;
+    private static final int GET_AUTHENTICATORS_DONE = 1 << 10;
 
     public interface Observer extends AbstractTwinmeService.Observer {
 
@@ -60,6 +63,17 @@ public class AuthenticateService extends AbstractTwinmeService {
          *                  bind request is unknown or has expired.
          */
         void onCreateAuthenticatorError(@NonNull ErrorCode errorCode);
+
+        default void onDeleteAuthenticator(@NonNull UUID authenticatorId) {
+        }
+
+        /**
+         * The authenticators were retrieved.
+         *
+         * @param authenticators list authenticator.
+         */
+        default void onGetAuthenticators(@NonNull List<Authenticator> authenticators) {
+        }
     }
 
     @Nullable
@@ -68,8 +82,25 @@ public class AuthenticateService extends AbstractTwinmeService {
     private String mChallengeCode;
     @Nullable
     private final String mAuthRequestId;
+    @Nullable
+    private Authenticator mAuthenticatorToDelete;
     private int mState = 0;
     private int mWork = 0;
+
+    private class TwinmeContextObserver extends AbstractTwinmeService.TwinmeContextObserver {
+
+        @Override
+        public void onDeleteAuthenticator(long requestId, @NonNull UUID authenticatorId) {
+            if (DEBUG) {
+                Log.d(LOG_TAG, "onDeleteAuthenticator: requestId=" + requestId + " authenticatorId=" + authenticatorId);
+            }
+
+            final Integer operation = getOperation(requestId);
+            if (operation != null && operation == DELETE_AUTHENTICATOR) {
+                AuthenticateService.this.onDeleteAuthenticator(authenticatorId);
+            }
+        }
+    }
 
     public AuthenticateService(@NonNull TwinmeActivity activity, @NonNull TwinmeContext twinmeContext, @NonNull Observer observer, @Nullable String authRequestId) {
         super(LOG_TAG, activity, twinmeContext, observer);
@@ -92,6 +123,7 @@ public class AuthenticateService extends AbstractTwinmeService {
 
         mObserver = null;
         mChallengeCode = null;
+        mAuthenticatorToDelete = null;
 
         super.dispose();
     }
@@ -140,16 +172,25 @@ public class AuthenticateService extends AbstractTwinmeService {
         mTwinmeContext.declineAuthenticator(mAuthRequestId);
     }
 
-    public void listAuthenticators(@NonNull Consumer<List<Authenticator>> complete) {
+    public void getAuthenticators() {
         if (DEBUG) {
-            Log.d(LOG_TAG, "listAuthenticators: complete=" + complete);
+            Log.d(LOG_TAG, "getAuthenticators");
         }
 
-        mTwinmeContext.findAuthenticators(new Filter<>(null), (List<Authenticator> list) -> {
-            runOnUiThread(() -> {
-                complete.onGet(ErrorCode.SUCCESS, list);
-            });
-        });
+        mState &= ~(GET_AUTHENTICATORS | GET_AUTHENTICATORS_DONE);
+        mWork |= GET_AUTHENTICATORS;
+        startOperation();
+    }
+
+    public void deleteAuthenticator(@NonNull Authenticator authenticator) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "deleteAuthenticator: authenticator=" + authenticator);
+        }
+
+        mAuthenticatorToDelete = authenticator;
+        mState &= ~(DELETE_AUTHENTICATOR | DELETE_AUTHENTICATOR_DONE);
+        mWork |= DELETE_AUTHENTICATOR;
+        startOperation();
     }
 
     /**
@@ -184,13 +225,11 @@ public class AuthenticateService extends AbstractTwinmeService {
             return;
         }
 
+        final Authenticator authenticatorToDelete = mAuthenticatorToDelete;
         final String authRequestId = mAuthRequestId;
         final String challengeCode = mChallengeCode;
-        if (authRequestId == null || challengeCode == null) {
-            return;
-        }
 
-        if ((mWork & CREATE_AUTHENTICATOR) != 0) {
+        if ((mWork & CREATE_AUTHENTICATOR) != 0 && authRequestId != null && challengeCode != null) {
             if ((mState & CREATE_AUTHENTICATOR) == 0) {
                 mState |= CREATE_AUTHENTICATOR;
 
@@ -202,7 +241,7 @@ public class AuthenticateService extends AbstractTwinmeService {
             }
         }
 
-        if ((mWork & AUTHENTICATE) != 0) {
+        if ((mWork & AUTHENTICATE) != 0 && authRequestId != null && challengeCode != null) {
             if ((mState & AUTHENTICATE) == 0) {
                 mState |= AUTHENTICATE;
 
@@ -214,12 +253,83 @@ public class AuthenticateService extends AbstractTwinmeService {
             }
         }
 
+        if ((mWork & GET_AUTHENTICATORS) != 0) {
+            if ((mState & GET_AUTHENTICATORS) == 0) {
+                mState |= GET_AUTHENTICATORS;
+                mTwinmeContext.findAuthenticators(new Filter<>(null), this::onGetAuthenticators);
+                return;
+            }
+            if ((mState & GET_AUTHENTICATORS_DONE) == 0) {
+                return;
+            }
+        }
+
+        if ((mWork & DELETE_AUTHENTICATOR) != 0 && authenticatorToDelete != null) {
+            if ((mState & DELETE_AUTHENTICATOR) == 0) {
+                mState |= DELETE_AUTHENTICATOR;
+
+                mTwinmeContext.deleteAuthenticator(newOperation(DELETE_AUTHENTICATOR), authenticatorToDelete);
+                return;
+            }
+            if ((mState & DELETE_AUTHENTICATOR_DONE) == 0) {
+                return;
+            }
+            mWork &= ~DELETE_AUTHENTICATOR;
+        }
+
         hideProgressIndicator();
+    }
+
+    @Override
+    protected void onError(int operationId, ErrorCode errorCode, @Nullable String errorParameter) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onError: operationId=" + operationId + " errorCode=" + errorCode);
+        }
+
+        if (operationId == DELETE_AUTHENTICATOR) {
+            mState |= DELETE_AUTHENTICATOR_DONE;
+            mAuthenticatorToDelete = null;
+        }
+
+        super.onError(operationId, errorCode, errorParameter);
     }
 
     //
     // Private methods
     //
+
+    private void onGetAuthenticators(@NonNull List<Authenticator> authenticators) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onGetAuthenticators: authenticators=" + authenticators);
+        }
+
+        mState |= GET_AUTHENTICATORS_DONE;
+        mWork &= ~GET_AUTHENTICATORS;
+
+        runOnUiThread(() -> {
+            if (mObserver != null) {
+                mObserver.onGetAuthenticators(authenticators);
+            }
+        });
+        onOperation();
+    }
+
+    private void onDeleteAuthenticator(@NonNull UUID authenticatorId) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onDeleteAuthenticator: authenticatorId=" + authenticatorId);
+        }
+
+        mState |= DELETE_AUTHENTICATOR_DONE;
+        mAuthenticatorToDelete = null;
+
+        runOnUiThread(() -> {
+            if (mObserver != null) {
+                mObserver.onDeleteAuthenticator(authenticatorId);
+            }
+        });
+
+        onOperation();
+    }
 
     private void onCreateAuthenticator(@NonNull ErrorCode errorCode, @Nullable Authenticator authenticator) {
         if (DEBUG) {

@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Αυτό το αίτημα έχει λήξει. Παρακαλούμε επιστρέψτε στον ιστότοπο και ξεκινήστε από την αρχή.</string>
     <string name="authenticator_view_authentication">Ταυτοποίηση</string>
     <string name="authenticator_view_authentication_application">Ταυτοποίηση μέσω της εφαρμογής</string>
+    <string name="authenticator_view_empty_message">Δεν υπάρχουν υπηρεσίες συνδεδεμένες με αυτή την εφαρμογή στη συγκεκριμένη συσκευή.</string>
     <string name="authenticator_view_enter_code_message">Εισαγάγετε τον παρεχόμενο κωδικό για να αποδεχτείτε το αίτημα.</string>
     <string name="authenticator_view_mini_code_message">Εισαγάγετε αυτόν τον Mini-Code στον ιστότοπο για να δημιουργήσετε μια σύνδεση με τη συσκευή σας (σύζευξη), η οποία θα χρησιμοποιείται για την ταυτοποίηση των μελλοντικών σας συνδέσεων στον ιστότοπο.</string>
     <string name="authenticator_view_pairing_request">Αίτημα σύζευξης</string>
     <string name="authenticator_view_paired_sites">Συνδεδεμένοι ιστότοποι</string>
+    <string name="authenticator_view_delete_message">Είστε βέβαιοι ότι θέλετε να αφαιρέσετε το %1$s από τις υπηρεσίες που είναι συζευγμένες με την εφαρμογή σε αυτήν τη συσκευή;</string>
     <string name="authenticator_view_pairing_request_message">Το %1$s επιθυμεί να πραγματοποιήσει σύζευξη με τη συσκευή σας, ώστε να σας ταυτοποιεί κατά τις μελλοντικές συνδέσεις.</string>
     <string name="authenticator_view_authenticate_message">Το %1$s ζητά την ταυτοποίησή σας. Αποδεχτείτε αυτό το αίτημα μόνο εάν το έχετε ξεκινήσει εσείς.</string>
 

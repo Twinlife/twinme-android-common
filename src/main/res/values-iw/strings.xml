@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">תוקפה של בקשה זו פג. נא לחזור לאתר ולהתחיל מחדש.</string>
     <string name="authenticator_view_authentication">אימות</string>
     <string name="authenticator_view_authentication_application">אימות באמצעות היישום</string>
+    <string name="authenticator_view_empty_message">לא מוצמדים שירותים כלשהם ליישום זה במכשיר זה.</string>
     <string name="authenticator_view_enter_code_message">הזינו את הקוד שסופק כדי לאשר את הבקשה.</string>
     <string name="authenticator_view_mini_code_message">הזינו את ה Mini-Code הזה באתר כדי ליצור קישור עם המכשיר שלכם (צימוד); קישור זה ישמש לאימות החיבורים העתידיים שלכם לאתר.</string>
     <string name="authenticator_view_pairing_request">בקשת צימוד</string>
     <string name="authenticator_view_paired_sites">אתרים מקושרים</string>
+    <string name="authenticator_view_delete_message">האם אתה בטוח שברצונך להסיר את %1$s מהשירותים המשויכים ליישום במכשיר זה?</string>
     <string name="authenticator_view_pairing_request_message">האתר %1$s מעוניין לבצע צימוד למכשיר שלכם, על מנת לאמת את זהותכם בחיבורים עתידיים.</string>
     <string name="authenticator_view_authenticate_message">האתר %1$s מבקש לבצע אימות. יש לאשר בקשה זו אך ורק אם אתם יזמתם אותה.</string>
 

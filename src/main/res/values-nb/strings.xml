@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Denne forespørselen har utløpt. Gå tilbake til nettstedet og begynn på nytt.</string>
     <string name="authenticator_view_authentication">Autentisering</string>
     <string name="authenticator_view_authentication_application">Autentisering via applikasjonen</string>
+    <string name="authenticator_view_empty_message">Ingen tjenester er koblet til denne applikasjonen på denne enheten.</string>
     <string name="authenticator_view_enter_code_message">Angi koden for å godta forespørselen.</string>
     <string name="authenticator_view_mini_code_message">Angi denne Mini-Code på nettstedet for å opprette en kobling til enheten din (paring). Denne koblingen vil bli brukt til å autentisere fremtidige tilkoblinger til nettstedet.</string>
     <string name="authenticator_view_pairing_request">Forespørsel om paring</string>
     <string name="authenticator_view_paired_sites">Tilknyttede nettsteder</string>
+    <string name="authenticator_view_delete_message">Er du sikker på at du vil fjerne %1$s fra tjenestene som er koblet til applikasjonen på denne enheten?</string>
     <string name="authenticator_view_pairing_request_message">%1$s ønsker å koble seg til enheten din for å autentisere deg ved fremtidige tilkoblinger.</string>
     <string name="authenticator_view_authenticate_message">%1$s ber om at du autentiserer deg. Godta kun denne forespørselen dersom det er du som har initiert den.</string>
 

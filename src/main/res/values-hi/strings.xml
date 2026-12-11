@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">यह अनुरोध एक्सपायर हो गया है। कृपया साइट पर वापस जाएँ और फिर से शुरू करें।</string>
     <string name="authenticator_view_authentication">ऑथेंटिकेशन</string>
     <string name="authenticator_view_authentication_application">एप्लिकेशन के ज़रिए ऑथेंटिकेशन</string>
+    <string name="authenticator_view_empty_message">इस डिवाइस पर इस एप्लिकेशन के साथ कोई भी सेवा जुड़ी हुई नहीं है।</string>
     <string name="authenticator_view_enter_code_message">अनुरोध स्वीकार करने के लिए दिया गया कोड दर्ज करें।</string>
     <string name="authenticator_view_mini_code_message">अपनी डिवाइस के साथ संबंध (पेयरिंग) बनाने के लिए साइट पर यह मिनी-कोड दर्ज करें। इसका इस्तेमाल भविष्य में साइट से जुड़ने पर आपके ऑथेंटिकेशन के लिए किया जाएगा।</string>
     <string name="authenticator_view_pairing_request">पेयरिंग का अनुरोध</string>
     <string name="authenticator_view_paired_sites">पेयर की गई साइटें</string>
+    <string name="authenticator_view_delete_message">क्या आप वाकई इस डिवाइस पर एप्लिकेशन के साथ जुड़ी सेवाओं में से %1$s को हटाना चाहते हैं?</string>
     <string name="authenticator_view_pairing_request_message">%1$s भविष्य में जुड़ने के दौरान आपका ऑथेंटिकेशन करने के लिए आपकी डिवाइस के साथ पेयर करना चाहता है।</string>
     <string name="authenticator_view_authenticate_message">%1$s आपसे ऑथेंटिकेशन करने के लिए कह रहा है। इस अनुरोध को केवल तभी स्वीकार करें, जब आपने खुद इसकी शुरुआत की हो।</string>
 

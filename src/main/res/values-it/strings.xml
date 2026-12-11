@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Questa richiesta è scaduta. Torna al sito e ricomincia da capo.</string>
     <string name="authenticator_view_authentication">Autenticazione</string>
     <string name="authenticator_view_authentication_application">Autenticazione tramite l\'applicazione</string>
+    <string name="authenticator_view_empty_message">A questa applicazione, su questo dispositivo, non è associato alcun servizio.</string>
     <string name="authenticator_view_enter_code_message">Inserisci il codice fornito per accettare la richiesta.</string>
     <string name="authenticator_view_mini_code_message">Inserisci questo Mini-Code sul sito per creare un collegamento con il tuo dispositivo (associazione); tale collegamento verrà utilizzato per autenticare le tue future connessioni al sito.</string>
     <string name="authenticator_view_pairing_request">Richiesta di associazione</string>
     <string name="authenticator_view_paired_sites">Siti associati</string>
+    <string name="authenticator_view_delete_message">Sei sicuro di voler rimuovere %1$s dai servizi abbinati all\'applicazione su questo dispositivo?</string>
     <string name="authenticator_view_pairing_request_message">%1$s desidera associarsi al tuo dispositivo per autenticarti durante le connessioni future.</string>
     <string name="authenticator_view_authenticate_message">%1$s ti richiede l\'autenticazione. Accetta questa richiesta solo se sei stato tu ad avviarla.</string>
 

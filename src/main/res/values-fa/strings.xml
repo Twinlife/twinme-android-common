@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">مهلت این درخواست به پایان رسیده است. لطفاً به سایت بازگردید و دوباره شروع کنید.</string>
     <string name="authenticator_view_authentication">احراز هویت</string>
     <string name="authenticator_view_authentication_application">احراز هویت از طریق برنامه</string>
+    <string name="authenticator_view_empty_message">هیچ سرویسی در این دستگاه با این برنامه مرتبط نشده است.</string>
     <string name="authenticator_view_enter_code_message">برای پذیرش درخواست، کد ارائه‌شده را وارد کنید.</string>
     <string name="authenticator_view_mini_code_message">این «کد کوچک» (Mini-Code) را در سایت وارد کنید تا ارتباطی میان دستگاه شما و سایت برقرار شود (جفت‌سازی)؛ این ارتباط برای احراز هویتِ اتصال‌های بعدی شما به سایت مورد استفاده قرار خواهد گرفت.</string>
     <string name="authenticator_view_pairing_request">درخواست جفت</string>
     <string name="authenticator_view_paired_sites">سایت‌های جفت‌شده</string>
+    <string name="authenticator_view_delete_message">آیا مطمئن هستید که می‌خواهید %1$s را از سرویس‌های مرتبط با برنامه در این دستگاه حذف کنید؟</string>
     <string name="authenticator_view_pairing_request_message">%1$s می‌خواهد با دستگاه شما جفت شود تا در اتصال‌های آینده هویت شما را تأیید کند.</string>
     <string name="authenticator_view_authenticate_message">سایت %1$s درخواست احراز هویت دارد. تنها در صورتی این درخواست را بپذیرید که خودتان آن را آغاز کرده باشید.</string>
 

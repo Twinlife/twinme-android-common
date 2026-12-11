@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">此请求已过期。请返回网站并重新开始。</string>
     <string name="authenticator_view_authentication">身份验证</string>
     <string name="authenticator_view_authentication_application">通过应用程序进行身份验证</string>
+    <string name="authenticator_view_empty_message">此设备上的此应用程序未关联任何服务。</string>
     <string name="authenticator_view_enter_code_message">请输入提供的代码以接受此请求。</string>
     <string name="authenticator_view_mini_code_message">在站点上输入此“迷你代码”（Mini-Code），以建立与您设备的关联（即“配对”）；此关联将用于验证您日后访问该站点时的身份。</string>
     <string name="authenticator_view_pairing_request">配对请求</string>
     <string name="authenticator_view_paired_sites">已配对的站点</string>
+    <string name="authenticator_view_delete_message">您确定要从本设备上与该应用关联的服务中移除 %1$s 吗？</string>
     <string name="authenticator_view_pairing_request_message">“%1$s”希望与您的设备配对，以便在您日后访问时验证您的身份。</string>
     <string name="authenticator_view_authenticate_message">“%1$s”请求进行身份验证。请仅在您本人发起此请求的情况下才予以接受。</string>
 

@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Термін дії цього запиту минув. Будь ласка, поверніться на сайт і почніть спочатку.</string>
     <string name="authenticator_view_authentication">Автентифікація</string>
     <string name="authenticator_view_authentication_application">Автентифікація через додаток</string>
+    <string name="authenticator_view_empty_message">З цим додатком на цьому пристрої не пов’язано жодних служб.</string>
     <string name="authenticator_view_enter_code_message">Введіть наданий код, щоб прийняти запит.</string>
     <string name="authenticator_view_mini_code_message">Введіть цей Mini-Code на сайті, щоб встановити зв’язок із вашим пристроєм (створити пару). Цей зв’язок використовуватиметься для автентифікації під час ваших майбутніх підключень до сайту.</string>
     <string name="authenticator_view_pairing_request">Запит на створення пари</string>
     <string name="authenticator_view_paired_sites">Підключені сайти</string>
+    <string name="authenticator_view_delete_message">Ви впевнені, що хочете видалити %1$s зі служб, пов’язаних із програмою на цьому пристрої?</string>
     <string name="authenticator_view_pairing_request_message">%1$s хоче створити пару з вашим пристроєм для вашої автентифікації під час майбутніх підключень.</string>
     <string name="authenticator_view_authenticate_message">%1$s запитує вашу автентифікацію. Приймайте цей запит, лише якщо ви самі його ініціювали.</string>
 

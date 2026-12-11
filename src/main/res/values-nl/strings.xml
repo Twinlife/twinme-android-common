@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Dit verzoek is verlopen. Ga terug naar de site en begin opnieuw.</string>
     <string name="authenticator_view_authentication">Authenticatie</string>
     <string name="authenticator_view_authentication_application">Authenticatie via de applicatie</string>
+    <string name="authenticator_view_empty_message">Er zijn geen diensten aan deze applicatie gekoppeld op dit apparaat.</string>
     <string name="authenticator_view_enter_code_message">Voer de verstrekte code in om het verzoek te accepteren.</string>
     <string name="authenticator_view_mini_code_message">Voer deze \'mini-code\' in op de website om een ​​koppeling met je apparaat tot stand te brengen; deze koppeling wordt vervolgens gebruikt om je toekomstige verbindingen met de website te verifiëren.</string>
     <string name="authenticator_view_pairing_request">Koppelingsverzoek</string>
     <string name="authenticator_view_paired_sites">Gekoppelde sites</string>
+    <string name="authenticator_view_delete_message">Weet je zeker dat je %1$s wilt verwijderen uit de diensten die aan de applicatie op dit apparaat zijn gekoppeld?</string>
     <string name="authenticator_view_pairing_request_message">%1$s wil een koppeling met uw apparaat tot stand brengen om u bij toekomstige verbindingen te kunnen verifiëren.</string>
     <string name="authenticator_view_authenticate_message">%1$s vraagt ​​je om je te verifiëren. Accepteer dit verzoek alleen als je het zelf hebt geïnitieerd.</string>
 

@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Тази заявка е с изтекъл срок. Моля, върнете се в сайта и започнете отначало.</string>
     <string name="authenticator_view_authentication">Удостоверяване</string>
     <string name="authenticator_view_authentication_application">Удостоверяване чрез приложението</string>
+    <string name="authenticator_view_empty_message">Към това приложение на това устройство не са свързани никакви услуги.</string>
     <string name="authenticator_view_enter_code_message">Въведете предоставения код, за да приемете заявката.</string>
     <string name="authenticator_view_mini_code_message">Въведете този Mini-Code в сайта, за да създадете връзка с Вашето устройство (сдвояване), която ще се използва за удостоверяване на бъдещите Ви свързвания към сайта.</string>
     <string name="authenticator_view_pairing_request">Заявка за сдвояване</string>
     <string name="authenticator_view_paired_sites">Свързани сайтове</string>
+    <string name="authenticator_view_delete_message">Сигурни ли сте, че искате да премахнете %1$s от услугите, сдвоени с приложението на това устройство?</string>
     <string name="authenticator_view_pairing_request_message">%1$s иска да се сдвои с Вашето устройство, за да Ви удостоверява при бъдещи свързвания.</string>
     <string name="authenticator_view_authenticate_message">%1$s изисква удостоверяване. Приемете тази заявка само ако Вие сте я инициирали.</string>
 

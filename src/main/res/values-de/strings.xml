@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Diese Anfrage ist abgelaufen. Bitte kehre zur Website zurück und beginne von vorn.</string>
     <string name="authenticator_view_authentication">Authentifizierung</string>
     <string name="authenticator_view_authentication_application">Authentifizierung über die Anwendung</string>
+    <string name="authenticator_view_empty_message">Auf diesem Gerät sind dieser Anwendung keine Dienste zugeordnet.</string>
     <string name="authenticator_view_enter_code_message">Geben Sie den bereitgestellten Code ein, um die Anfrage zu akzeptieren.</string>
     <string name="authenticator_view_mini_code_message">Geben Sie diesen Mini-Code auf der Website ein, um eine Verbindung zu Ihrem Gerät herzustellen (Kopplung). Diese wird verwendet, um Ihre zukünftigen Zugriffe auf die Website zu authentifizieren.</string>
     <string name="authenticator_view_pairing_request">Anfrage zur Kopplung</string>
     <string name="authenticator_view_paired_sites">Verknüpfte Websites</string>
+    <string name="authenticator_view_delete_message">Sind Sie sicher, dass Sie %1$s aus den Diensten entfernen möchten, die auf diesem Gerät mit der Anwendung verknüpft sind?</string>
     <string name="authenticator_view_pairing_request_message">%1$s möchte eine Kopplung mit Ihrem Gerät herstellen, um Sie bei zukünftigen Zugriffen zu authentifizieren.</string>
     <string name="authenticator_view_authenticate_message">%1$s bittet Sie um eine Authentifizierung. Akzeptieren Sie diese Anfrage nur, wenn Sie sie selbst initiiert haben.</string>
 

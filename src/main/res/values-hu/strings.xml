@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Ez a kérés lejárt. Kérjük, térj vissza az oldalra, és kezdd újra.</string>
     <string name="authenticator_view_authentication">Hitelesítés</string>
     <string name="authenticator_view_authentication_application">Hitelesítés az alkalmazáson keresztül</string>
+    <string name="authenticator_view_empty_message">Ezen az eszközön ehhez az alkalmazáshoz nem tartoznak szolgáltatások.</string>
     <string name="authenticator_view_enter_code_message">A kérelem elfogadásához adja meg a megadott kódot.</string>
     <string name="authenticator_view_mini_code_message">Adja meg ezt a Mini-Code az oldalon, hogy kapcsolatot hozzon létre az eszközzel (párosítás); ezt a rendszer a jövőbeli bejelentkezések hitelesítésére fogja használni.</string>
     <string name="authenticator_view_pairing_request">Párosítási kérés</string>
     <string name="authenticator_view_paired_sites">Párosított oldalak</string>
+    <string name="authenticator_view_delete_message">Biztos benne, hogy el szeretné távolítani a(z) %1$s elemet az ezen az eszközön lévő alkalmazáshoz társított szolgáltatások közül?</string>
     <string name="authenticator_view_pairing_request_message">%1$s szeretne párosítani az eszközöddel, hogy a jövőbeni kapcsolatok során hitelesíthesd magad.</string>
     <string name="authenticator_view_authenticate_message">%1$s hitelesítést kér. Csak akkor fogadja el a kérelmet, ha Ön kezdeményezte azt.</string>
 

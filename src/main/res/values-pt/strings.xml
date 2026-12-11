@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Esta solicitação expirou. Por favor, volte ao site e recomece.</string>
     <string name="authenticator_view_authentication">Autenticação</string>
     <string name="authenticator_view_authentication_application">Autenticação via aplicação</string>
+    <string name="authenticator_view_empty_message">Não existem serviços associados a esta aplicação neste dispositivo.</string>
     <string name="authenticator_view_enter_code_message">Introduza o código fornecido para aceitar o pedido.</string>
     <string name="authenticator_view_mini_code_message">Insira este Mini-Code no site para estabelecer uma relação com o seu dispositivo (vinculação), que será utilizada para autenticar as suas futuras ligações ao site.</string>
     <string name="authenticator_view_pairing_request">Pedido de vinculação</string>
     <string name="authenticator_view_paired_sites">Sites vinculados</string>
+    <string name="authenticator_view_delete_message">Tem a certeza de que pretende remover %1$s dos serviços emparelhados com a aplicação neste dispositivo?</string>
     <string name="authenticator_view_pairing_request_message">O site %1$s deseja ligar-se ao seu dispositivo para o autenticar em ligações futuras.</string>
     <string name="authenticator_view_authenticate_message">O site %1$s está a solicitar a sua autenticação. Aceite esta solicitação apenas se a tiver iniciado.</string>
 

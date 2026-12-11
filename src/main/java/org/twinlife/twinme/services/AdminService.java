@@ -463,15 +463,13 @@ public class AdminService {
 
         PushTokenManager pushTokenManager = PushTokenManager.INSTANCE;
 
-        pushTokenManager.createToken((Context) mApplication, (error, token) -> {
+        pushTokenManager.createToken((Context) mApplication, (error, token, failure) -> {
             if (error == PushTokenError.SUCCESS && token != null) {
                 mTwinmeContext.getManagementService().setPushNotificationToken(pushTokenManager.getPushProvider(), token);
-            } else if (!error.isTransient()) {
-                // Transient errors are ignored: the token registered on the server is still valid.
+            } else {
+                // A transient error is reported only when it persists: the token registered on the server is still valid.
                 mTwinmeContext.getManagementService().handleNoPushNotificationToken(pushTokenManager.getPushProvider(),
-                        error.getCode());
-            } else if (DEBUG) {
-                Log.d(LOG_TAG, "setPushNotificationToken: transient error " + error);
+                        error.getCode(), error.isTransient(), failure);
             }
         });
     }

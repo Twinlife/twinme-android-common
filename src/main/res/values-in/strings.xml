@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Permintaan ini telah kedaluwarsa. Silakan kembali ke situs dan mulai dari awal.</string>
     <string name="authenticator_view_authentication">Autentikasi</string>
     <string name="authenticator_view_authentication_application">Autentikasi melalui aplikasi</string>
+    <string name="authenticator_view_empty_message">Tidak ada layanan yang dipasangkan dengan aplikasi ini pada perangkat ini.</string>
     <string name="authenticator_view_enter_code_message">Masukkan kode yang diberikan untuk menerima permintaan tersebut.</string>
     <string name="authenticator_view_mini_code_message">Masukkan Mini-Code ini di situs tersebut untuk membuat hubungan dengan perangkat Anda (penyandingan/pairing), yang nantinya akan digunakan untuk mengautentikasi koneksi Anda ke situs tersebut di masa mendatang.</string>
     <string name="authenticator_view_pairing_request">Permintaan penyandingan</string>
     <string name="authenticator_view_paired_sites">Situs yang dipasangkan</string>
+    <string name="authenticator_view_delete_message">Apakah Anda yakin ingin menghapus %1$s dari layanan yang dipasangkan dengan aplikasi di perangkat ini?</string>
     <string name="authenticator_view_pairing_request_message">%1$s ingin dipasangkan dengan perangkat Anda untuk mengautentikasi Anda saat melakukan koneksi di masa mendatang.</string>
     <string name="authenticator_view_authenticate_message">%1$s meminta Anda untuk melakukan autentikasi. Hanya terima permintaan ini jika Anda sendiri yang memulainya.</string>
 

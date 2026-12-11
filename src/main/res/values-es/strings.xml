@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Esta solicitud ha caducado. Por favor, regresa al sitio y vuelve a empezar.</string>
     <string name="authenticator_view_authentication">Autenticación</string>
     <string name="authenticator_view_authentication_application">Autenticación a través de la aplicación</string>
+    <string name="authenticator_view_empty_message">No hay ningún servicio vinculado a la aplicación en este dispositivo.</string>
     <string name="authenticator_view_enter_code_message">Introduce el código proporcionado para aceptar la solicitud.</string>
     <string name="authenticator_view_mini_code_message">Introduce este Mini-Code en el sitio para establecer una relación con tu dispositivo (vinculación), la cual se utilizará para autenticar tus futuras conexiones a dicho sitio.</string>
     <string name="authenticator_view_pairing_request">Solicitud de vinculación</string>
     <string name="authenticator_view_paired_sites">Sitios vinculados</string>
+    <string name="authenticator_view_delete_message">¿Seguro que quieres eliminar %1$s de los servicios vinculados a la aplicación en este dispositivo?</string>
     <string name="authenticator_view_pairing_request_message">«%1$s» desea vincularse con tu dispositivo para autenticarte en futuras conexiones.</string>
     <string name="authenticator_view_authenticate_message">«%1$s» solicita tu autenticación. Acepta esta petición únicamente si tú la has iniciado.</string>
 

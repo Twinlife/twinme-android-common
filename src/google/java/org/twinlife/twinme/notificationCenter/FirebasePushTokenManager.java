@@ -14,6 +14,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.android.gms.common.GoogleApiAvailability;
 import com.google.firebase.installations.FirebaseInstallations;
 import com.google.firebase.installations.FirebaseInstallationsException;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -47,25 +48,25 @@ public class FirebasePushTokenManager {
                     if (Logger.ERROR) {
                         Log.e(LOG_TAG, "Firebase error while getting token", exception);
                     }
-                    consumer.onPushToken(toPushTokenError(exception), null);
+                    consumer.onPushToken(toPushTokenError(exception), null, toPushTokenFailure(context, exception));
                     return;
                 }
 
                 // Get new Instance ID token
                 final String pushNotificationToken = task.getResult();
                 if (pushNotificationToken == null || pushNotificationToken.trim().isEmpty()) {
-                    consumer.onPushToken(PushTokenError.EMPTY_TOKEN, null);
+                    consumer.onPushToken(PushTokenError.EMPTY_TOKEN, null, toPushTokenFailure(context, null));
                     return;
                 }
 
-                consumer.onPushToken(PushTokenError.SUCCESS, pushNotificationToken);
+                consumer.onPushToken(PushTokenError.SUCCESS, pushNotificationToken, null);
             });
         } catch (Exception exception) {
             // Exceptions can be raised because we cannot trust FCM.
             if (Logger.ERROR) {
                 Log.e(LOG_TAG, "Firebase exception while creating token", exception);
             }
-            consumer.onPushToken(PushTokenError.PROVIDER_ERROR, null);
+            consumer.onPushToken(PushTokenError.PROVIDER_ERROR, null, toPushTokenFailure(context, exception));
         }
     }
 
@@ -124,6 +125,7 @@ public class FirebasePushTokenManager {
      * Firebase Installations errors through a FirebaseInstallationsException.
      * FirebaseMessaging wraps them as IOException(ExecutionException(cause)): the outer IOException
      * only holds the description of its cause, the error name is in the innermost IOException.
+     * The innermost IOException may itself have a cause which is not an IOException.
      *
      * @param exception the exception reported by the task (may be null).
      * @return the push token error.
@@ -166,12 +168,9 @@ public class FirebasePushTokenManager {
             return PushTokenError.IO_ERROR;
         }
 
-        if (cause.getCause() != null) {
-            // The FirebaseMessaging wrapper around a failure which is not an IOException.
-            return PushTokenError.UNKNOWN_ERROR;
-        }
-
         // Defined by firebase-messaging (GmsRpc) and play-services-cloud-messaging (Rpc).
+        // The error name is checked before the cause: Rpc reports a failed exchange with GmsCore
+        // as IOException("SERVICE_NOT_AVAILABLE", cause).
         switch (message) {
             case "SERVICE_NOT_AVAILABLE":
                 return PushTokenError.SERVICE_NOT_AVAILABLE;
@@ -200,8 +199,47 @@ public class FirebasePushTokenManager {
                 return PushTokenError.FIS_AUTH_ERROR;
 
             default:
+                if (cause.getCause() != null) {
+                    // The FirebaseMessaging wrapper around a failure which is not an IOException:
+                    // its message is the description of its cause, never an error name.
+                    return PushTokenError.UNKNOWN_ERROR;
+                }
+
                 // An error name forwarded by GmsCore that we don't know: report it, it may be permanent.
                 return PushTokenError.UNKNOWN_FCM_ERROR;
         }
+    }
+
+    /**
+     * Get the technical details of a failure of FirebaseMessaging.getToken() for the PUSH_TOKEN assertion:
+     * the classes of the innermost exception and of the innermost IOException (see toPushTokenError()),
+     * and the version of the Google Play services.
+     *
+     * @param context the context.
+     * @param exception the exception reported by the task (may be null).
+     * @return the failure details.
+     */
+    @NonNull
+    private static ManagementService.PushTokenFailure toPushTokenFailure(@NonNull Context context,
+                                                                         @Nullable Throwable exception) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "toPushTokenFailure: context=" + context + " exception=" + exception);
+        }
+
+        Throwable innermost = null;
+        Throwable ioException = null;
+        for (Throwable throwable = exception; throwable != null; throwable = throwable.getCause()) {
+            innermost = throwable;
+            if (throwable instanceof IOException) {
+                ioException = throwable;
+            }
+        }
+
+        // 0 when the Google Play services are not installed.
+        final int playServicesVersion = GoogleApiAvailability.getInstance().getApkVersion(context);
+
+        return new ManagementService.PushTokenFailure(innermost == null ? null : innermost.getClass(),
+                ioException == null || ioException == innermost ? null : ioException.getClass(),
+                0, playServicesVersion);
     }
 }

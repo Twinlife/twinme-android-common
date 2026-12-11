@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Bu istekin süresi dolmuş. Lütfen siteye geri dönün ve yeniden başlayın.</string>
     <string name="authenticator_view_authentication">Kimlik doğrulama</string>
     <string name="authenticator_view_authentication_application">Uygulama üzerinden kimlik doğrulama</string>
+    <string name="authenticator_view_empty_message">Bu cihazda, söz konusu uygulamayla eşleştirilmiş herhangi bir hizmet bulunmamaktadır.</string>
     <string name="authenticator_view_enter_code_message">İsteği kabul etmek için size verilen kodu girin.</string>
     <string name="authenticator_view_mini_code_message">Cihazınızla bir ilişki (eşleştirme) oluşturmak için sitede bu Mini-Code girin; bu eşleştirme, gelecekte söz konusu siteye yapacağınız bağlantılarda kimliğinizi doğrulamak için kullanılacaktır.</string>
     <string name="authenticator_view_pairing_request">Eşleştirme isteği</string>
     <string name="authenticator_view_paired_sites">Eşleştirilmiş siteler</string>
+    <string name="authenticator_view_delete_message">%1$s öğesini, bu aygıtta uygulamayla eşleştirilmiş hizmetlerden kaldırmak istediğinizden emin misiniz?</string>
     <string name="authenticator_view_pairing_request_message">%1$s, gelecekteki bağlantılarınızda kimliğinizi doğrulamak amacıyla cihazınızla eşleşmek istiyor.</string>
     <string name="authenticator_view_authenticate_message">%1$s sizden kimlik doğrulaması yapmanızı istiyor. Bu isteği yalnızca siz başlattıysanız kabul edin.</string>
 

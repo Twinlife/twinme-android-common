@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Cette demande a expiré. Veuillez retourner sur le site et recommencer.</string>
     <string name="authenticator_view_authentication">Authentification</string>
     <string name="authenticator_view_authentication_application">Authentification par l’application</string>
+    <string name="authenticator_view_empty_message">Aucun service n\'est appairé avec l\'application sur cet appareil.</string>
     <string name="authenticator_view_enter_code_message">Entrer le code fourni pour accepter la demande.</string>
     <string name="authenticator_view_mini_code_message">Saisissez ce Mini-Code sur le site pour créer une relation avec votre appareil (appairage), utilisée pour authentifier vos futures connexions avec le site.</string>
     <string name="authenticator_view_pairing_request">Demande d’appairage</string>
     <string name="authenticator_view_paired_sites">Sites appairés</string>
+    <string name="authenticator_view_delete_message">Êtes-vous sûr de vouloir supprimer %1$s des services appairés avec l\'application sur cet appareil ?</string>
     <string name="authenticator_view_pairing_request_message">"%1$s souhaite s'appairer avec votre appareil pour vous authentifier lors de vos prochaines connexions."</string>
     <string name="authenticator_view_authenticate_message">%1$s vous demande de vous authentifier. N\'acceptez cette demande que si vous en êtes à l’origine.</string>
 

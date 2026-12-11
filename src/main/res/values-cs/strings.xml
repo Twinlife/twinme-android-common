@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Platnost tohoto požadavku vypršela. Vraťte se prosím na stránku a začněte znovu.</string>
     <string name="authenticator_view_authentication">Ověřování</string>
     <string name="authenticator_view_authentication_application">Ověřování prostřednictvím aplikace</string>
+    <string name="authenticator_view_empty_message">S touto aplikací na tomto zařízení nejsou spojeny žádné služby.</string>
     <string name="authenticator_view_enter_code_message">Pro přijetí žádosti zadejte uvedený kód.</string>
     <string name="authenticator_view_mini_code_message">Zadejte tento Mini-Code na dané stránce, čímž vytvoříte vazbu se svým zařízením (párování). Tato vazba bude následně sloužit k ověřování vašich budoucích přístupů na danou stránku.</string>
     <string name="authenticator_view_pairing_request">Žádost o spárování</string>
     <string name="authenticator_view_paired_sites">Spárované stránky</string>
+    <string name="authenticator_view_delete_message">Opravdu chcete odstranit %1$s ze služeb spárovaných s aplikací na tomto zařízení?</string>
     <string name="authenticator_view_pairing_request_message">Služba %1$s se chce spárovat s vaším zařízením, aby vás mohla ověřovat při budoucích přístupech.</string>
     <string name="authenticator_view_authenticate_message">Služba %1$s vyžaduje ověření. Tuto žádost přijměte pouze v případě, že jste ji sami iniciovali.</string>
 

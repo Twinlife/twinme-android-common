@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Ta zahteva je potekla. Vrnite se na spletno mesto in začnite znova.</string>
     <string name="authenticator_view_authentication">Overjanje</string>
     <string name="authenticator_view_authentication_application">Overjanje prek aplikacije</string>
+    <string name="authenticator_view_empty_message">S to aplikacijo na tej napravi ni povezanih nobenih storitev.</string>
     <string name="authenticator_view_enter_code_message">Za sprejem zahteve vnesite navedeno kodo.</string>
     <string name="authenticator_view_mini_code_message">Na spletnem mestu vnesite to Mini-Code, da vzpostavite povezavo s svojo napravo (seznanjanje). Ta povezava bo uporabljena za overjanje vaših prihodnjih prijav na spletno mesto.</string>
     <string name="authenticator_view_pairing_request">Zahteva za seznanjanje</string>
     <string name="authenticator_view_paired_sites">Povezana spletna mesta</string>
+    <string name="authenticator_view_delete_message">Ali ste prepričani, da želite odstraniti %1$s iz storitev, povezanih z aplikacijo v tej napravi?</string>
     <string name="authenticator_view_pairing_request_message">%1$s se želi seznaniti z vašo napravo, da bi vas lahko overilo ob prihodnjih prijavah.</string>
     <string name="authenticator_view_authenticate_message">%1$s zahteva, da se overite. Zahtevo sprejmite le, če ste jo sprožili sami.</string>
 

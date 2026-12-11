@@ -36,21 +36,21 @@ public class PushTokenManager {
         }
 
         if (PlatformSpecificUtils.isGooglePlayServicesAvailable(context)) {
-            FirebasePushTokenManager.INSTANCE.createToken(context, (error, token) -> {
+            FirebasePushTokenManager.INSTANCE.createToken(context, (error, token, failure) -> {
                 if (error == PushTokenError.SUCCESS || error.isTransient()) {
                     // A transient Firebase failure must not switch to Huawei: Firebase is still the provider.
                     mPushProvider = FirebasePushTokenManager.INSTANCE.getPushProvider();
 
-                    consumer.onPushToken(error, token);
+                    consumer.onPushToken(error, token, failure);
                 } else {
-                    huaweiFallback(context, (huaweiError, huaweiToken) -> {
+                    huaweiFallback(context, (huaweiError, huaweiToken, huaweiFailure) -> {
                         if (huaweiError == PushTokenError.SUCCESS || huaweiError.isTransient()) {
-                            consumer.onPushToken(huaweiError, huaweiToken);
+                            consumer.onPushToken(huaweiError, huaweiToken, huaweiFailure);
                         } else {
                             // Both providers failed: Play Services are available, report the Firebase failure.
                             mPushProvider = FirebasePushTokenManager.INSTANCE.getPushProvider();
 
-                            consumer.onPushToken(error, null);
+                            consumer.onPushToken(error, null, failure);
                         }
                     });
                 }

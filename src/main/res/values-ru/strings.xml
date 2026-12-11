@@ -37,10 +37,12 @@
     <string name="authenticator_view_deadline_request_message">Срок действия этого запроса истек. Пожалуйста, вернитесь на сайт и начните заново.</string>
     <string name="authenticator_view_authentication">Аутентификация</string>
     <string name="authenticator_view_authentication_application">Аутентификация через приложение</string>
+    <string name="authenticator_view_empty_message">На данном устройстве с этим приложением не связано ни одной службы.</string>
     <string name="authenticator_view_enter_code_message">Введите указанный код, чтобы принять запрос.</string>
     <string name="authenticator_view_mini_code_message">Введите этот Mini-Code на сайте, чтобы установить связь с вашим устройством (выполнить сопряжение). В дальнейшем эта связь будет использоваться для вашей аутентификации при посещении данного сайта.</string>
     <string name="authenticator_view_pairing_request">Запрос на сопряжение</string>
     <string name="authenticator_view_paired_sites">Связанные сайты</string>
+    <string name="authenticator_view_delete_message">Вы уверены, что хотите удалить %1$s из служб, сопряженных с приложением на этом устройстве?</string>
     <string name="authenticator_view_pairing_request_message">Сайт «%1$s» хочет установить связь с вашим устройством для вашей аутентификации при последующих посещениях.</string>
     <string name="authenticator_view_authenticate_message">Сайт «%1$s» запрашивает аутентификацию. Принимайте этот запрос, только если вы сами его инициировали.</string>
 
