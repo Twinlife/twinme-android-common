@@ -14,13 +14,17 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ProviderInfo;
 import android.net.Uri;
+import android.os.Handler;
 import android.os.Looper;
+import android.os.Message;
 
+import org.twinlife.twinlife.util.Logger;
 
 /**
  * @author Leo Lin
  */
 class SonyHomeBadger extends Badger {
+    private static final String LOG_TAG = "SonyHomeBadger";
 
     private static final String INTENT_ACTION = "com.sonyericsson.home.action.UPDATE_BADGE";
     private static final String INTENT_EXTRA_PACKAGE_NAME = "com.sonyericsson.home.intent.extra.badge.PACKAGE_NAME";
@@ -40,6 +44,24 @@ class SonyHomeBadger extends Badger {
     static class AsyncHandler extends AsyncQueryHandler {
         AsyncHandler(ContentResolver cr) {
             super(cr);
+        }
+
+        @Override
+        protected Handler createHandler(Looper looper) {
+            // The insert runs on the AsyncQueryHandler worker thread: catch the SecurityException
+            // there when the Sony launcher refuses the badge, otherwise it crashes the application.
+            return new WorkerHandler(looper) {
+                @Override
+                public void handleMessage(Message msg) {
+                    try {
+                        super.handleMessage(msg);
+                    } catch (SecurityException exception) {
+                        if (Logger.ERROR) {
+                            Logger.exception(LOG_TAG, exception, "badge insert refused");
+                        }
+                    }
+                }
+            };
         }
     }
 
@@ -111,8 +133,14 @@ class SonyHomeBadger extends Badger {
      * @param contentValues Content values containing the badge count, package and activity names
      */
     private void insertBadgeSync(final ContentValues contentValues) {
-        mContext.getApplicationContext().getContentResolver()
-                .insert(BADGE_CONTENT_URI, contentValues);
+        try {
+            mContext.getApplicationContext().getContentResolver()
+                    .insert(BADGE_CONTENT_URI, contentValues);
+        } catch (SecurityException exception) {
+            if (Logger.ERROR) {
+                Logger.exception(LOG_TAG, exception, "badge insert refused");
+            }
+        }
     }
 
     /**

@@ -40,10 +40,12 @@ import android.util.Log;
 import android.util.Patterns;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.collection.LruCache;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.Person;
 import androidx.core.content.LocusIdCompat;
 import androidx.core.content.pm.ShortcutInfoCompat;
@@ -257,7 +259,7 @@ public class CommonUtils {
 
         } catch (IOException e) {
             if (Logger.ERROR) {
-                Logger.error(LOG_TAG, "Exception: ", e);
+                Logger.exception(LOG_TAG, e, "Exception: ");
             }
             return null;
         }
@@ -822,11 +824,64 @@ public class CommonUtils {
     }
 
     public static void setClipboard(Context context, String text) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "setClipboard");
+        }
 
         ClipboardManager clipboardManager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboardManager != null) {
             ClipData clip = ClipData.newPlainText("Copied Text", text);
+            try {
             clipboardManager.setPrimaryClip(clip);
+            } catch (SecurityException exception) {
+                // Some devices (Samsung, Motorola) refuse the clipboard to the application.
+                if (Logger.ERROR) {
+                    Logger.exception(LOG_TAG, exception, "setPrimaryClip refused");
+                }
+            }
+        }
+    }
+
+    /**
+     * Same as InputMethodManager.showSoftInput() but some devices throw a SecurityException
+     * (Samsung: the EditText clipboard filter is refused by the clipboard service).
+     * The keyboard is not shown and the user has to tap the input field.
+     */
+    public static void showSoftInput(@NonNull View view, int flags) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "showSoftInput: view=" + view + " flags=" + flags);
+        }
+
+        InputMethodManager inputMethodManager = (InputMethodManager) view.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (inputMethodManager == null) {
+            return;
+        }
+
+        try {
+            inputMethodManager.showSoftInput(view, flags);
+        } catch (SecurityException exception) {
+            if (Logger.ERROR) {
+                Logger.exception(LOG_TAG, exception, "showSoftInput refused");
+            }
+        }
+    }
+
+    /**
+     * Same as NotificationManagerCompat.areNotificationsEnabled() but some devices throw a SecurityException:
+     * report them as enabled so that we don't show a notification warning based on an unknown answer.
+     */
+    public static boolean areNotificationsEnabled(@NonNull Context context) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "areNotificationsEnabled");
+        }
+
+        try {
+            return NotificationManagerCompat.from(context).areNotificationsEnabled();
+        } catch (SecurityException exception) {
+            if (Logger.ERROR) {
+                Logger.exception(LOG_TAG, exception, "areNotificationsEnabled refused");
+            }
+            return true;
         }
     }
 
@@ -854,7 +909,7 @@ public class CommonUtils {
             }
         } catch (Exception exception) {
             if (Logger.ERROR) {
-                Logger.error(LOG_TAG, "extracting orientation failed", exception);
+                Logger.exception(LOG_TAG, exception, "extracting orientation failed");
             }
         }
 

@@ -190,7 +190,7 @@ public final class CallState extends DescriptorFactory {
     private boolean mOnHold = false;
 
     private boolean mTelecomFailed = false;
-    private boolean mOutgoingTelecomCallRegistered = false;
+    private boolean mTelecomCallRegistered = false;
 
     private final boolean mIncomingCall;
 
@@ -1182,12 +1182,12 @@ public final class CallState extends DescriptorFactory {
         mTelecomFailed = telecomFailed;
     }
 
-    public void setOutgoingTelecomCallRegistered(boolean outgoingTelecomCallRegistered) {
-        mOutgoingTelecomCallRegistered = outgoingTelecomCallRegistered;
+    public void setTelecomCallRegistered(boolean telecomCallRegistered) {
+        mTelecomCallRegistered = telecomCallRegistered;
     }
 
-    public boolean isOutgoingTelecomCallRegistered() {
-        return mOutgoingTelecomCallRegistered;
+    public boolean isTelecomCallRegistered() {
+        return mTelecomCallRegistered;
     }
 
     CallState(@NonNull CallService callService, @NonNull PeerCallService peerCallService,

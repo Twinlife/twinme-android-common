@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024-2025 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -39,6 +39,7 @@ import org.twinlife.twinlife.util.Logger;
 import org.twinlife.twinme.audio.AudioDevice;
 import org.twinlife.twinme.calls.CallAudioManager;
 import org.twinlife.twinme.calls.CallService;
+import org.twinlife.twinme.calls.CallState;
 import org.twinlife.twinme.calls.CallStatus;
 import org.twinlife.twinme.ui.Intents;
 
@@ -388,7 +389,11 @@ public class TelecomConnectionService extends ConnectionService implements CallA
         connection.setActive();
         if (callId != null) {
             connectionsByCallId.computeIfAbsent(callId, key -> new ArrayList<>()).add(connection);
-            pendingConnections.remove(connection);
+            if (pendingConnections.remove(connection)) {
+                // Incoming call now registered in Telecom: adding a participant must not call placeCall()
+                // because Telecom would put this call on hold.
+                setTelecomCallRegistered(callId);
+            }
         } else {
             Log.w(LOG_TAG, "No callId in intent");
         }
@@ -829,6 +834,20 @@ public class TelecomConnectionService extends ConnectionService implements CallA
         }
 
         sendCallServiceAction(CallService.ACTION_AUDIO_STATE_CHANGED);
+    }
+
+    private static void setTelecomCallRegistered(@NonNull UUID callId) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "setTelecomCallRegistered: callId=" + callId);
+        }
+
+        CallState call = CallService.getState();
+        if (call == null || !callId.equals(call.getId())) {
+            call = CallService.getHoldState();
+        }
+        if (call != null && callId.equals(call.getId())) {
+            call.setTelecomCallRegistered(true);
+        }
     }
 
     private void sendCallServiceAction(@NonNull String action) {

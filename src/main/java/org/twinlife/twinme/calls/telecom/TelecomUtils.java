@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -136,7 +136,7 @@ public class TelecomUtils {
         TelecomManager telecomManager = context.getSystemService(TelecomManager.class);
 
         if (FeatureUtils.isTelecomEnabled(context) &&
-                !callConnection.getCall().isOutgoingTelecomCallRegistered() &&
+                !callConnection.getCall().isTelecomCallRegistered() &&
                 ActivityCompat.checkSelfPermission(context, Manifest.permission.MANAGE_OWN_CALLS) == PackageManager.PERMISSION_GRANTED) {
 
             String shortcutId = originator instanceof GroupMember ? ((GroupMember) originator).getGroup().getShortcutId() : originator.getShortcutId();
@@ -162,7 +162,7 @@ public class TelecomUtils {
 
             try {
                 telecomManager.placeCall(uri, extras);
-                callConnection.getCall().setOutgoingTelecomCallRegistered(true);
+                callConnection.getCall().setTelecomCallRegistered(true);
             } catch (Exception e) {
                 Log.e(LOG_TAG, "TelecomManager.placeCall() failed", e);
                 callConnection.getCall().setTelecomFailed(true);

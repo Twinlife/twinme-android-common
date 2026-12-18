@@ -1,9 +1,10 @@
 /*
- *  Copyright (c) 2020-2024 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
+ *   Romain Kolb (romain.kolb@skyrock.com)
  */
 
 package org.twinlife.twinme.utils;
@@ -153,6 +154,7 @@ public class CallFloatingView extends PercentRelativeLayout implements View.OnTo
 
         SurfaceViewRenderer remoteRenderer = callState.getRemoteRenderer();
         if (remoteRenderer != null) {
+            remoteRenderer.setVisibility(VISIBLE);
             if (remoteRenderer.getParent() instanceof ViewGroup) {
                 ((ViewGroup) remoteRenderer.getParent()).removeView(remoteRenderer);
             }
@@ -297,6 +299,13 @@ public class CallFloatingView extends PercentRelativeLayout implements View.OnTo
 
     private void displayAvatar() {
 
+        // Hide the renderer itself: hiding only its container is not enough (HyperOS) and the SurfaceView
+        // may show its last frame again on the next layout change (Ex: when the floating view is moved).
+        final CallState callState = CallService.getState();
+        final SurfaceViewRenderer remoteRenderer = callState != null ? callState.getRemoteRenderer() : null;
+        if (remoteRenderer != null && remoteRenderer.getParent() == mRemoteRenderLayout) {
+            remoteRenderer.setVisibility(INVISIBLE);
+        }
         mRemoteRenderLayout.setVisibility(GONE);
         mBackgroundView.setVisibility(VISIBLE);
         mAvatarView.setVisibility(VISIBLE);

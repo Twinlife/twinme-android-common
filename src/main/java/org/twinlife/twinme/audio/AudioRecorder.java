@@ -12,19 +12,23 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.media.AudioRecordingConfiguration;
 import android.media.MediaRecorder;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.os.storage.StorageManager;
 import android.util.Log;
 
 import androidx.annotation.GuardedBy;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
+import androidx.annotation.RequiresApi;
 import androidx.annotation.UiThread;
+import androidx.annotation.WorkerThread;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
@@ -49,6 +53,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -64,6 +69,14 @@ public class AudioRecorder {
     // State of the cache directory reported with an error.
     private static final int CACHE_DIR_EXISTS = 1;
     private static final int CACHE_DIR_WRITABLE = 2;
+    // Below this free space, a recorder or file error is reported as NO_STORAGE_SPACE: the reports of a full
+    // storage give 0 or 4096 bytes available.
+    private static final long STORAGE_FULL_THRESHOLD = 1024 * 1024;
+    // Audio sources of the active recordings reported as a bitmask: a public source uses the bit of its value,
+    // the hotword detection (MediaRecorder.AudioSource.HOTWORD, system API) and any other source have their own bit.
+    private static final int AUDIO_SOURCE_HOTWORD = 1999;
+    private static final int HOTWORD_SOURCE_BIT = 61;
+    private static final int OTHER_SOURCE_BIT = 62;
 
     public enum ErrorCode {
         MEDIA_RECORDER_ERROR,
@@ -192,7 +205,9 @@ public class AudioRecorder {
             public void onPlayerError(@NonNull androidx.media3.common.PlaybackException error) {
                 Log.e(LOG_TAG, "ExoPlayer error during playback", error);
                 if (!mExecutor.isShutdown()) {
-                    mExecutor.execute(() -> handleError(ErrorCode.MEDIA_PLAYER_ERROR, error));
+                    // The error code tells why the segment cannot be read (file not found, malformed container...).
+                    mExecutor.execute(() -> handleError(ErrorCode.MEDIA_PLAYER_ERROR, error,
+                            new AssertPoint.Values().putMarker(error.errorCode)));
                 }
                 stopPlayback();
             }
@@ -836,9 +851,13 @@ public class AudioRecorder {
     private void handleError(@NonNull ErrorCode errorCode, @Nullable Exception exception, @NonNull AssertPoint.Values values) {
         Log.e(LOG_TAG, "Recording error: " + errorCode + " " + buildSegmentInfo(), exception);
 
-        putErrorValues(errorCode, exception, values);
+        // A full storage makes the segment creation, the recorder or the copy fail with a generic error: report it
+        // as NO_STORAGE_SPACE so that the user is told why.
+        final ErrorCode reportedErrorCode = isStorageFull(errorCode) ? ErrorCode.NO_STORAGE_SPACE : errorCode;
 
-        mMainThreadHandler.post(() -> mListener.onRecordingError(errorCode, values, exception));
+        putErrorValues(reportedErrorCode, exception, values);
+
+        mMainThreadHandler.post(() -> mListener.onRecordingError(reportedErrorCode, values, exception));
     }
 
     /**
@@ -872,7 +891,8 @@ public class AudioRecorder {
      *   - length: the size of the smallest segment, -1 if every file is missing,
      * - length: the seconds elapsed since the first segment started, -1 if no segment was started,
      * - length: the seconds recorded: the difference with the previous value is the time spent paused,
-     * - the state of the cache directory (see putCacheState()).
+     * - the state of the cache directory (see putCacheState()),
+     * - only for MISSING_FILE and DROPPED_SEGMENTS: the storage size and the cache quota (see putCacheQuota()).
      */
     private void putErrorValues(@NonNull ErrorCode errorCode, @Nullable Exception exception, @NonNull AssertPoint.Values values) {
         if (DEBUG) {
@@ -918,6 +938,12 @@ public class AudioRecorder {
         values.putLength(firstStartTime == 0 ? -1 : (SystemClock.elapsedRealtime() - firstStartTime) / 1000);
         values.putLength(recordingTotalTime / 1000);
         putCacheState(values);
+
+        // The segment files can be deleted by the system when it trims the cache to free storage. These errors are
+        // reported from the executor (internalGetRecording()): the quota calls are too slow for the main thread.
+        if (errorCode == ErrorCode.MISSING_FILE || errorCode == ErrorCode.DROPPED_SEGMENTS) {
+            putCacheQuota(values);
+        }
     }
 
     /**
@@ -935,7 +961,8 @@ public class AudioRecorder {
      *   -1 if unknown,
      * - marker: the process importance (100 = FOREGROUND, 200 = VISIBLE, higher = background),
      * - length: the number of active recordings (API 24+, -1 if unknown),
-     * - marker: the input devices (see getInputDevicesMask()), -1 if unknown.
+     * - marker: the input devices (see getInputDevicesMask()), -1 if unknown,
+     * - long: the audio sources of the active recordings (see getAudioSourcesMask()), -1 if unknown.
      */
     private void handleStartError(@NonNull Exception exception) {
         if (DEBUG) {
@@ -948,11 +975,15 @@ public class AudioRecorder {
         int mode = -1;
         int activeRecordings = -1;
         int inputDevices = -1;
+        long activeSources = -1;
         try {
             if (audioManager != null) {
                 mode = audioManager.getMode();
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    activeRecordings = audioManager.getActiveRecordingConfigurations().size();
+                    final List<AudioRecordingConfiguration> recordings =
+                            audioManager.getActiveRecordingConfigurations();
+                    activeRecordings = recordings.size();
+                    activeSources = getAudioSourcesMask(recordings);
                 }
                 inputDevices = getInputDevicesMask(audioManager);
             }
@@ -966,7 +997,8 @@ public class AudioRecorder {
         values.putMarker(mode)
                 .putMarker(processInfo.importance)
                 .putLength(activeRecordings)
-                .putMarker(inputDevices);
+                .putMarker(inputDevices)
+                .put(activeSources);
 
         boolean microphoneBusy = exception instanceof IllegalStateException
                 && (mode == AudioManager.MODE_IN_CALL || activeRecordings > 0);
@@ -1008,6 +1040,32 @@ public class AudioRecorder {
                 default:
                     mask |= 16;
                     break;
+            }
+        }
+        return mask;
+    }
+
+    /**
+     * Bitmask of the audio sources of the active recordings, to tell who holds the microphone: the bit of a
+     * MediaRecorder.AudioSource value (2 = MIC, 64 = VOICE_RECOGNITION for an assistant, 128 = VOICE_COMMUNICATION
+     * for a VoIP call...), 1L << 61 = hotword detection, 1L << 62 = any other source.  0 means no active recording.
+     * The source stays visible when the recording of another application is anonymized.
+     */
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    private static long getAudioSourcesMask(@NonNull List<AudioRecordingConfiguration> recordings) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getAudioSourcesMask: recordings=" + recordings.size());
+        }
+
+        long mask = 0;
+        for (AudioRecordingConfiguration recording : recordings) {
+            final int source = recording.getClientAudioSource();
+            if (source >= 0 && source < HOTWORD_SOURCE_BIT) {
+                mask |= 1L << source;
+            } else if (source == AUDIO_SOURCE_HOTWORD) {
+                mask |= 1L << HOTWORD_SOURCE_BIT;
+            } else {
+                mask |= 1L << OTHER_SOURCE_BIT;
             }
         }
         return mask;
@@ -1078,6 +1136,68 @@ public class AudioRecorder {
 
         values.putLength(freeSpace);
         values.putMarker(state);
+    }
+
+    /**
+     * Add the values that tell whether the system cache trim can delete the segments.  The system trims the
+     * application caches when the free space is below min(5% of the storage, 500 MiB) * 1.5, starting with the
+     * applications over their cache quota:
+     * - length: the size of the storage in bytes, -1 if unknown,
+     * - length: the cache quota of the application in bytes (API 26+), -1 if unknown,
+     * - length: the size of the application cache in bytes (API 26+), -1 if unknown.
+     */
+    @WorkerThread
+    private void putCacheQuota(@NonNull AssertPoint.Values values) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "putCacheQuota");
+        }
+
+        long totalSpace = -1;
+        long cacheQuota = -1;
+        long cacheSize = -1;
+        try {
+            final File cacheDir = mContext.getCacheDir();
+            totalSpace = Utils.getDiskTotalSpace(cacheDir);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                final StorageManager storageManager = mContext.getSystemService(StorageManager.class);
+                if (storageManager != null) {
+                    final UUID storageUuid = storageManager.getUuidForPath(cacheDir);
+                    cacheQuota = storageManager.getCacheQuotaBytes(storageUuid);
+                    cacheSize = storageManager.getCacheSizeBytes(storageUuid);
+                }
+            }
+        } catch (Exception exception) {
+            if (DEBUG) {
+                Log.e(LOG_TAG, "cannot get the cache quota", exception);
+            }
+        }
+
+        values.putLength(totalSpace);
+        values.putLength(cacheQuota);
+        values.putLength(cacheSize);
+    }
+
+    /**
+     * Whether a recorder or file error is explained by a full storage: the space available in the cache directory,
+     * where the segments and the recording are written, is below STORAGE_FULL_THRESHOLD.
+     */
+    private boolean isStorageFull(@NonNull ErrorCode errorCode) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isStorageFull: errorCode=" + errorCode);
+        }
+
+        if (errorCode != ErrorCode.MEDIA_RECORDER_ERROR && errorCode != ErrorCode.IO_ERROR) {
+            return false;
+        }
+
+        try {
+            return Utils.getDiskSpace(mContext.getCacheDir()) < STORAGE_FULL_THRESHOLD;
+        } catch (Exception exception) {
+            if (DEBUG) {
+                Log.e(LOG_TAG, "cannot get the space available", exception);
+            }
+            return false;
+        }
     }
 
     @NonNull

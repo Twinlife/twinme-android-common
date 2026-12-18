@@ -99,6 +99,7 @@ public class Design {
 
     public static final int BACK_VIEW_COLOR = Color.argb(76, 0, 0, 0);
     public static final int SPLASHSCREEN_BACKGROUND_COLOR = Color.rgb(254, 71, 100);
+    public static final int SIDE_MENU_ICON_COLOR = Color.rgb(132, 141, 156);
 
     public static final String MAIN_COLOR_PREFERENCE = "MAIN_COLOR";
     public static final String DEFAULT_COLOR = AppFlavor.SKRED ? "#FB1C5B" : "#00AEFF";
@@ -208,7 +209,6 @@ public class Design {
     public static int BOTTOM_NAVIGATION_ITEM_COLOR;
     public static int SCAN_LASER_COLOR;
     public static int SCAN_RESULT_POINT_COLOR;
-
 
     //
     // Standard button
